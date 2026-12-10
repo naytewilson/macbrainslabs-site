@@ -79,6 +79,17 @@
       "tag": "LFM"
     },
     {
+      "id": "measurement-7",
+      "kind": "measured",
+      "title": "LFM3 strict LUT4, ANEC plan at 1,024 context",
+      "observation": "Decode step, direct driver vs Core ML",
+      "value": "+10.7%",
+      "limitation": "Same compiled program through both drivers, 5 alternating pairs, 43.38 vs 39.19 step-derived tok/s. Seat-valid for performance, not for thermals. Step time, not wall-clock throughput.",
+      "url": "/research/#measurements",
+      "source": "Public research summary",
+      "tag": "LFM"
+    },
+    {
       "id": "note-N/001",
       "kind": "note",
       "title": "Which device did the compiler pick?",
@@ -132,6 +143,17 @@
       "url": "/notes/graft-costs/",
       "source": "Public note N/005",
       "tag": "Placement, Dispatch, Grafts"
+    },
+    {
+      "id": "note-N/006",
+      "kind": "note",
+      "title": "Same program, no Core ML.",
+      "observation": "Research note",
+      "value": "ANEC, A18 Pro, Decode",
+      "limitation": "The same compiled LFM3 program through Core ML and through a direct Neural Engine driver. Identical outputs, and a decode-step gain that grew with context.",
+      "url": "/notes/native-backend/",
+      "source": "Public note N/006",
+      "tag": "ANEC, A18 Pro, Decode"
     },
     {
       "id": "archive-ane-record-e6d3d80e1ff7d9eb4614f6ad",

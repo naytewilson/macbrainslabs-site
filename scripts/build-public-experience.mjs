@@ -24,7 +24,8 @@ function metrics() {
     ['Aggregate tokens per second', 'measured'],
     ['WikiText-2 perplexity', 'measured'],
     ['ANE compute placement', 'planner'],
-    ['ANE vs fixture relative L2', 'measured']
+    ['ANE vs fixture relative L2', 'measured'],
+    ['Decode step, direct driver vs Core ML', 'measured']
   ]);
   const rows = [...body[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)];
   assert.ok(rows.length >= 6, 'research summary unexpectedly missing measurements');
