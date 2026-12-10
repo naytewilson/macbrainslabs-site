@@ -139,6 +139,7 @@
 <div class="hypothesis"><p class="hyp-h">What I thought</p><p><s>A 57.3 tok/s ceiling set by memory bandwidth.</s></p><p class="hyp-h">What the measurements showed</p><p>Smaller weights didn’t speed it up. More work per dispatch did.</p></div>
 <div class="finding"><p class="finding-h">How I got it wrong</p><p>I got that ceiling by dividing a compiler planning figure by the size of the weight file. Then smaller LUT2 weights gave no matching speedup, and putting more work in each dispatch went right past the supposed limit. So I retracted it. At the full 28-layer production depth, per-layer compute takes up more of each step than the fixed cost of a dispatch.</p></div>
 <div class="limit"><p class="limit-h">What it doesn’t prove</p><p>The batch sweep timed probe builds whose output quality wasn’t validated. A later perplexity check on the B=4 probe found its logits roughly 1000 times larger than the B=1 model’s, and the records don’t resolve that. A speed result also only holds for its own device, build and run conditions. Not for every model or workload.</p></div>
+<div class="finding"><p class="finding-h">Newest, 5 December 2026</p><p>I ran the same compiled LFM3 program through Core ML and through a direct Neural Engine driver. The outputs were identical on every case I ran, and the direct driver’s gain per decode step grew with context: <strong>+10.7%</strong> at 1,024 tokens in the one seat-valid run. Those are step times, not wall-clock tokens per second. <a href="/notes/native-backend/">Read N/006</a>.</p></div>
 <a class="source-link" href="/notes/decode-regimes/">Read the measurement notes</a>
 </article>
 
@@ -158,7 +159,7 @@
   CPU    82  (3.7% of compute)
   GPU     0  (0.0% of compute)</code></pre><figcaption>What my compute-plan tool printed for the shipped build of <code>qwen25_monolithic_full_lut4.mlmodelc</code>, <code>infer</code> function. The 4022 “none” entries are 3808 constants, 213 <code>constexpr_lut_to_dense</code> weight expansions and 1 identity, so none of them gets a device. <a href="/evidence/qwen-placement/rerun_2026-10-30.txt">The whole file</a></figcaption></figure></div>
 <div class="method-list">
-<details open><summary>Build the real thing <i aria-hidden="true">+</i></summary><div><p>I start from the actual program and how it gets compiled. Native Swift, MIL I write by hand, and Apple’s public Core ML tools. That keeps every boundary out in the open. No entitlement bypasses and no private kernel access.</p><a href="/methods/#stack">The build stack</a></div></details>
+<details open><summary>Build the real thing <i aria-hidden="true">+</i></summary><div><p>I start from the actual program and how it gets compiled. Native Swift, MIL I write by hand, my own compiler (ANEC) and Apple’s public Core ML tools. One experimental driver skips Core ML and calls Apple’s Neural Engine framework directly, from user space. That keeps every boundary out in the open. No entitlement bypasses and no private kernel access.</p><a href="/methods/#stack">The build stack</a></div></details>
 <details><summary>Count every operation <i aria-hidden="true">+</i></summary><div><p>I go through state reads and writes, projections, norms and the output tail. What the compiler says it planned stays separate from any evidence of what actually ran.</p><a href="/notes/qwen-lut4/">The placement audit</a></div></details>
 <details><summary>Keep the failures <i aria-hidden="true">+</i></summary><div><p>I compare the numbers at every boundary I can expose. When a chain fails, an output tail lands somewhere I didn’t expect, or a hypothesis falls apart, it stays in the record next to what worked.</p><a href="/notes/lfm-parity/">The parity case study</a></div></details>
 </div>
@@ -176,6 +177,7 @@
 <li><a href="/notes/decode-regimes/"><span class="id">N/003</span><div><h3>I got the ceiling wrong.</h3><p>Batch sweeps, dispatch floors and a hypothesis that measurements overturned.</p></div><span class="tags">A18 Pro, Decode</span></a></li>
 <li><a href="/notes/lfm-chain/"><span class="id">N/004</span><div><h3>The chain missed the gate.</h3><p>LFM2.5-1.2B layer slices meet a strict ANE parity gate. The 16-layer chain and token logits miss it.</p></div><span class="tags">LFM2.5, Parity, Negative</span></a></li>
 <li><a href="/notes/graft-costs/"><span class="id">N/005</span><div><h3>Did either graft pay off?</h3><p>Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, and it has to earn that back.</p></div><span class="tags">Placement, Dispatch, Grafts</span></a></li>
+<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h3>Same program, no Core ML.</h3><p>The same compiled LFM3 program through Core ML and through a direct Neural Engine driver. Identical outputs, and a decode-step gain that grew with context.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
 </ul>
 </div>
 <div>
