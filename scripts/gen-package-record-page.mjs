@@ -66,7 +66,7 @@ const scopeLabel = 'Same-chip rerun: repeatability only, not cross-device replic
 const COPY = {
   'ane-record-7663c2bc987a7054b0510871': {
     title: 'LFM3-1.7B strict-LUT4 repeatability on one A18 Pro',
-    description: 'Five runs of LFM3-1.7B v0.2.0 on one Apple A18 Pro matched all 50 baseline files across five compiled widths. The test used fixed synthetic inputs.',
+    description: 'Five LFM3-1.7B runs with synthetic inputs on one A18 Pro device matched all 50 baseline files. ANE execution is inferred from the Core ML plan. We make no novelty claim.',
     keywords: ['Apple Neural Engine', 'Core ML', 'LFM3', 'LUT4', 'repeatability'],
     lede: 'All 50 result and logit files matched the frozen baseline byte for byte.',
     scope: () => 'We tested the first forward pass of LFM3-1.7B v0.2.0 with fixed synthetic tensors at widths of 256, 512, 1024, 2048 and 4096. The compute plan describes device preferences. We inferred physical placement from that plan. The study did not measure decoding speed, model quality or power use.',
