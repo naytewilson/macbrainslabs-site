@@ -69,7 +69,12 @@ function archives() {
 
 // Topic per package record, keyed by tag; an unknown tag fails instead of borrowing another record's topic.
 function packageTopic(tag) {
-  const topic = { 'ane-record-b8f78a146608021d974dcdec': 'ANERECore', 'ane-record-10528818ee0e902331b666ee': 'Qwen2.5', 'ane-record-e6d3d80e1ff7d9eb4614f6ad': 'Qwen2.5' }[tag];
+  const topic = {
+    'ane-record-b8f78a146608021d974dcdec': 'ANERECore',
+    'ane-record-10528818ee0e902331b666ee': 'Qwen2.5',
+    'ane-record-e6d3d80e1ff7d9eb4614f6ad': 'Qwen2.5',
+    'ane-record-7663c2bc987a7054b0510871': 'LFM3'
+  }[tag];
   assert.ok(topic, 'no catalog topic for package record ' + tag);
   return topic;
 }

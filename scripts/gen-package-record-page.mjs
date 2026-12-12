@@ -64,6 +64,15 @@ const scopeLabel = 'Same-chip rerun: repeatability only, not cross-device replic
 // Page copy per record, keyed by tag. A tag without its own entry fails loudly
 // instead of borrowing another record's copy.
 const COPY = {
+  'ane-record-7663c2bc987a7054b0510871': {
+    title: 'LFM3-1.7B strict-LUT4 repeatability on one A18 Pro',
+    description: 'Five runs of LFM3-1.7B v0.2.0 on one Apple A18 Pro matched all 50 baseline files across five compiled widths. The test used fixed synthetic inputs.',
+    keywords: ['Apple Neural Engine', 'Core ML', 'LFM3', 'LUT4', 'repeatability'],
+    lede: 'All 50 result and logit files matched the frozen baseline byte for byte.',
+    scope: () => 'We tested the first forward pass of LFM3-1.7B v0.2.0 with fixed synthetic tensors at widths of 256, 512, 1024, 2048 and 4096. The compute plan describes device preferences. We inferred physical placement from that plan. The study did not measure decoding speed, model quality or power use.',
+    runs: 'Each of the five processes started fresh and tested all five widths under one frozen profile. Each measurement produced a result file and a raw logit file. We counted 25 measurements and excluded the baseline and the altered-byte control.',
+    notesIntro: 'The package includes instructions for checking the stored results and recounting the files.'
+  },
   'ane-record-e6d3d80e1ff7d9eb4614f6ad': {
     title: 'Qwen2.5-1.5B Core ML package against an fp32 reference',
     description: 'One Mac, one prompt, against an fp32 reference of the original weights: cpuAndGPU matches for 7 tokens, cpuAndNeuralEngine (ANE inferred) differs from the first, cpuOnly gives NaN. No novelty claim.',
@@ -221,7 +230,7 @@ ${runRows}
 <p class="table-caption">Recounted from each arm's execution log, republished exactly as reviewed.</p>
 
 <h2 id="notes"><span class="sec">03</span>Notes at publication</h2>
-<p>These notes correct labels in the reviewed files without changing them; any change to those bytes would break the reviewed hash.</p>
+<p>${COPY.notesIntro ?? 'These notes correct labels in the reviewed files without changing them; any change to those bytes would break the reviewed hash.'}</p>
 <ul>
 ${notes}
 </ul>
