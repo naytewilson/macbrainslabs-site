@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>ANE research record: placement, throughput, parity · MacBrains Labs</title>
 <meta name="description" content="MLComputePlan-reported Apple Neural Engine placement, measured Qwen2.5 LUT4 batch throughput and perplexity, LFM production parity, and the limits of each claim.">
 <meta property="og:type" content="website">
@@ -30,7 +29,10 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -100,9 +102,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/" aria-current="page">Research</a>
 <a href="/methods/">Methods</a>
@@ -111,15 +112,14 @@
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / Research record</p>
 <h1>What I measured, and how</h1>
-<p class="lede">A result is useful only when the exact model, graph, compiler path, device and test geometry are attached. These are records I selected from ANE-RE and the related native inference work. Each one is bounded by the setup it was measured on.</p>
-<p class="research-entry"><a href="/research/explore/">Search the public evidence explorer <span aria-hidden="true">↗</span></a><a href="/start/">New to this? Start with the guide <span aria-hidden="true">↗</span></a></p>
+<p class="lede">A result is only useful if you know the exact model, graph, compiler path, device and test geometry behind it. These are records I selected from ANE-RE and the related native inference work, and each one only applies to the setup it was measured on.</p>
+<p class="research-entry"><a href="/research/explore/">Search the public evidence explorer</a><a href="/start/">New to this? Start with the guide</a></p>
 <dl class="facts">
 <div><dt>Platform</dt><dd>A18 Pro</dd></div>
 <div><dt>Compiler</dt><dd>Core ML</dd></div>
@@ -137,28 +137,28 @@
 <li><a href="#batch">Batch throughput</a></li>
 <li><a href="#lfm">LFM parity</a></li>
 <li><a href="#native">Without Core ML</a></li>
-<li><a href="#scope">What this doesn’t prove</a></li>
+<li><a href="#scope">Limits</a></li>
 </ol>
 <div class="toc-out"><a href="/methods/">Methodology</a><a href="/notes/">Notes</a></div>
 </nav>
 <article class="article">
 <h2 id="measurements">Selected measurements</h2>
-<p>These results don’t describe one universal build. Each one belongs to a specific model artifact and test procedure. <strong>Placement</strong> means the compute operations MLComputePlan assigned to a device. It isn’t a direct trace of ANE firmware micro-operations.</p>
+<p>These results come from different builds, and each one belongs to a specific model artifact and test procedure. <strong>Placement</strong> means the compute operations MLComputePlan assigned to a device. It isn’t a direct trace of ANE firmware micro-operations.</p>
 <div class="table-scroll" tabindex="0"><table class="data-table">
 <thead><tr><th scope="col">Artifact / experiment</th><th scope="col">Observation</th><th scope="col" class="numeric">Result</th><th scope="col">Scope</th></tr></thead>
 <tbody>
 <tr><td>Qwen2.5-1.5B Instruct / 28L LUT4, production ANEMLL Core ML conversion</td><td>MLComputePlan / <code>infer</code></td><td class="numeric">2,090 ANE<br>79 CPU</td><td>The 79 CPU operations are the lm_head argmax tail. By assigned operations, that’s 96.4% ANE and 3.6% CPU. <a href="/evidence/qwen-placement/">See the placement evidence</a></td></tr>
 <tr><td>Qwen2.5-1.5B / KV state path</td><td>ANE-assigned state primitives</td><td class="numeric">394 / 394</td><td>June infer function: 56 slice_update, 57 read_state, 56 write_state and 225 slice_by_index, all on ANE. In the shipped prefill function, one read_state is assigned to the CPU (56 ANE / 1 CPU). See <a href="/evidence/qwen-placement/prefill_rerun_2026-10-30.txt">prefill_rerun_2026-10-30.txt</a>.</td></tr>
-<tr><td>Qwen2.5 / decode batch sweep</td><td>Aggregate tokens per second</td><td class="numeric">102.1 at B=4</td><td>Five-round, interleaved, steady-state run on a single-function, batch-shaped probe. Throughput only. Output quality wasn’t validated. A later perplexity check on the B=4 probe, dated 3 July 2026, found its output logits roughly 1000 times larger than the B=1 model’s. The repository’s current records don’t resolve that (N/003).</td></tr>
+<tr><td>Qwen2.5 / decode batch sweep</td><td>Aggregate tokens per second</td><td class="numeric">102.1 at B=4</td><td>Five-round, interleaved, steady-state run on a single-function, batch-shaped probe. This is throughput only, and output quality wasn’t validated. A later perplexity check on the B=4 probe, dated 3 July 2026, found output logits roughly 1000 times larger than the B=1 model’s, which the repository’s current records don’t resolve (N/003).</td></tr>
 <tr><td>Qwen2.5 / LUT4 model quality</td><td>WikiText-2 perplexity</td><td class="numeric">16.8033</td><td>A hand-written 28L quantized model, run as two 14L halves that share KV, with position-correct RoPE. Full 12,000-token validation set.</td></tr>
 <tr><td>LFM S2 sealed production graph</td><td>ANE compute placement</td><td class="numeric">743 / 743</td><td>MLComputePlan on the two-output artifact, not on a separately compiled debug graph.</td></tr>
 <tr><td>LFM S2 / output parity</td><td>ANE vs fixture relative L2</td><td class="numeric">0.01730<br>0.02786</td><td>Two declared production outputs. The ANE gate is relative L2 ≤ 0.03.</td></tr>
 <tr><td>LFM3 strict LUT4, ANEC plan at 1,024 context</td><td>Decode step, direct driver vs Core ML</td><td class="numeric">+10.7%</td><td>Same compiled program through both drivers, 5 alternating pairs, 43.38 vs 39.19 step-derived tok/s. Seat-valid for performance, not for thermals. Step time, not wall-clock throughput. <a href="/notes/native-backend/">See N/006</a></td></tr>
 </tbody></table></div>
-<p class="table-caption">Sources: ANE-RE FINDINGS §2, §7–§12, D028, D262, D263, the LFM S2 native parity receipt dated 2026-07-18, and the measurement seat receipt <code>l6c1024_20261205T140417Z</code>. This is a public summary. It doesn’t release private model files or raw logs.</p>
-<p><strong>Machine-readable public summaries:</strong> The <a href="https://github.com/macbrainslabs/ane-research-records">MacBrains Labs ANE Research Records</a> repository includes five source-pinned CSV summaries, SHA-256 provenance and a verification script. These derived tables don’t include raw experimental data, private fixtures or model weights. The <a href="https://github.com/macbrainslabs/ane-research-records/releases/tag/v0.1.0">published v0.1.0 release</a> is independently archived at Zenodo under the verified <a href="https://doi.org/10.5281/zenodo.23798037">version DOI 10.5281/zenodo.23798037</a> (<a href="https://doi.org/10.5281/zenodo.23798036">all-versions DOI</a>).</p>
+<p class="table-caption cap">Sources: ANE-RE FINDINGS §2, §7–§12, D028, D262, D263, the LFM S2 native parity receipt dated 2026-07-18, and the measurement seat receipt <code>l6c1024_20261205T140417Z</code>. This is a public summary, so private model files and raw logs aren’t in it.</p>
+<p><strong>Machine-readable public summaries:</strong> The <a href="https://github.com/macbrainslabs/ane-research-records">MacBrains Labs ANE Research Records</a> repository has five source-pinned CSV summaries, SHA-256 provenance and a verification script. The tables are derived, so they don’t include raw experimental data, private fixtures or model weights. The <a href="https://github.com/macbrainslabs/ane-research-records/releases/tag/v0.1.0">published v0.1.0 release</a> is independently archived at Zenodo under the verified <a href="https://doi.org/10.5281/zenodo.23798037">version DOI 10.5281/zenodo.23798037</a> (<a href="https://doi.org/10.5281/zenodo.23798036">all-versions DOI</a>).</p>
 
-<p><strong>Verify the public archive:</strong> <a href="https://github.com/macbrainslabs/ane-research-records/blob/main/docs/PUBLIC_EVIDENCE_AUDIT.md">Run the source and archive integrity checks</a> or read the <a href="https://github.com/macbrainslabs/ane-research-records/blob/main/docs/receipts/publication-audit-2026-10-31.json">machine-readable verification receipt</a>. Both the GitHub release tarball and the Zenodo source ZIP were compared file by file with the original Git tag. That establishes public archive integrity. It <strong>doesn’t</strong> prove independent replication, the correctness of private measurements, or physical ANE execution.</p>
+<p><strong>Verify the public archive:</strong> <a href="https://github.com/macbrainslabs/ane-research-records/blob/main/docs/PUBLIC_EVIDENCE_AUDIT.md">Run the source and archive integrity checks</a> or read the <a href="https://github.com/macbrainslabs/ane-research-records/blob/main/docs/receipts/publication-audit-2026-10-31.json">machine-readable verification receipt</a>. Both the GitHub release tarball and the Zenodo source ZIP were compared file by file with the original Git tag. That shows the public archive is intact. It doesn’t prove independent replication, the correctness of private measurements, or physical ANE execution.</p>
 
 <p><strong>Published research records</strong> (newest first; all versions share <a href="https://doi.org/10.5281/zenodo.23798036">DOI 10.5281/zenodo.23798036</a>; full archive feed on <a href="/publications/">Publications</a>):</p>
 <ul>
@@ -170,14 +170,14 @@
 <li><strong>v0.1.0</strong> (<time datetime="2026-10-30">30 Oct 2026</time>) · <a href="https://github.com/macbrainslabs/ane-research-records/releases/tag/v0.1.0">MacBrains Labs ANE Research Records: Public Measurement Summaries</a> · <a href="https://doi.org/10.5281/zenodo.23798037">DOI 10.5281/zenodo.23798037</a>. Source-pinned curated CSV summaries; not raw experimental results or full reproducibility artifacts.</li>
 </ul>
 
-<p><strong>Researcher:</strong> <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson (ORCID iD 0009-0003-4026-8212)</a>. That ORCID iD is attached to these source-pinned public summaries. It isn’t a claim of external validation.</p>
+<p><strong>Researcher:</strong> <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson (ORCID iD 0009-0003-4026-8212)</a>. The iD is attached to these source-pinned public summaries, which isn’t a claim of external validation.</p>
 
 <p><strong>Defensive research:</strong> my separate <a href="/security/">security advisories</a> document two repaired flaws in private research automation. They include source identities, control comparisons and downloadable observation summaries.</p>
 
 <h2 id="qwen">The quantized Qwen model</h2>
-<p>A central experiment builds a 28-layer Qwen2.5-1.5B-Instruct path around four-bit lookup-table weights and native Core ML graph generation. The goal is more specific than just running on the Neural Engine. I want to keep the attention, projection, normalization and KV-state machinery in ANE-compatible tensor form. I also want to show the exact device each resulting operation is assigned to.</p>
-<p>There are two Qwen artifacts in this record. I read placement from MLComputePlan on the production ANEMLL Core ML conversion of the 28-layer LUT4 model (<code>qwen25_monolithic_full_lut4</code>). I measured perplexity on the hand-written SwiftMIL model, which runs as two 14-layer halves that share KV. The production model’s infer function had 2,090 operations assigned to ANE and 79 assigned to CPU. Those counts are from the June 2026 measurement. A later shipped build of the same model line, recorded as converted on 21 October 2026, gave 2,147 ANE and 82 CPU in its <code>infer</code> function. <a href="/evidence/qwen-placement/#oct30">E/001</a> shows both builds side by side. The residual CPU assignments belong to the language-model-head argmax tail.</p>
-<p>Separately, the KV-state primitives I tested (<code>slice_update</code>, <code>read_state</code>, <code>write_state</code> and <code>slice_by_index</code>) were all assigned to ANE in the June infer function, 394 of 394. In the shipped prefill function, one <code>read_state</code> op is assigned to the CPU (56 ANE / 1 CPU), as shown on the <a href="/evidence/qwen-placement/">placement evidence page</a>. A CPU tail doesn’t invalidate a measured ANE-resident state path. The state path also doesn’t justify calling the whole graph 100% ANE.</p>
+<p>One of the main experiments builds a 28-layer Qwen2.5-1.5B-Instruct path around four-bit lookup-table weights and native Core ML graph generation. The goal is more specific than just running on the Neural Engine. I want to keep the attention, projection, normalization and KV-state machinery in ANE-compatible tensor form, and to show the exact device each resulting operation is assigned to.</p>
+<p>There are two Qwen artifacts in this record. Placement comes from MLComputePlan on the production ANEMLL Core ML conversion of the 28-layer LUT4 model (<code>qwen25_monolithic_full_lut4</code>). Perplexity comes from the hand-written SwiftMIL model, which runs as two 14-layer halves that share KV. In the June 2026 measurement, the production model’s infer function had 2,090 operations assigned to ANE and 79 assigned to CPU. A later shipped build of the same model line, recorded as converted on 21 October 2026, gave 2,147 ANE and 82 CPU in its <code>infer</code> function. <a href="/evidence/qwen-placement/#oct30">E/001</a> shows both builds side by side. The leftover CPU assignments belong to the language-model-head argmax tail.</p>
+<p>The KV-state primitives I tested (<code>slice_update</code>, <code>read_state</code>, <code>write_state</code> and <code>slice_by_index</code>) were all assigned to ANE in the June infer function, 394 of 394. In the shipped prefill function, one <code>read_state</code> op is assigned to the CPU (56 ANE / 1 CPU), as shown on the <a href="/evidence/qwen-placement/">placement evidence page</a>. The CPU tail doesn’t undo the result for the state path, but it does mean the whole graph can’t be called 100% ANE.</p>
 <pre tabindex="0"><code>state_ops = {
   slice_update:    56 / 56  # ANE / total
   read_state:      57 / 57
@@ -189,21 +189,21 @@ observation: MLComputePlan assignment</code></pre>
 <p>The compiler constraints that matter most include FP16 rank-four graph geometry, integer gather indices, and append-only handling of Core ML’s external weight blobs. The failure cases that established those rules are in <a href="/notes/qwen-lut4/">the Qwen note</a>.</p>
 
 <h2 id="batch">Measured batch throughput</h2>
-<p>The batch sweep measures <strong>aggregate</strong> throughput on the A18 Pro test system. It isn’t the token rate for one interactive user. Each batch value came from a compiled graph with matching physical input dimensions.</p>
-<figure class="figure">
-<div class="figure-head"><p class="figure-title">Fig. 1: Aggregate tokens per second by real batch shape (D028)</p></div>
+<p>The batch sweep measures <strong>aggregate</strong> throughput on the A18 Pro test system, not the token rate for one interactive user. Each batch value came from a compiled graph with matching physical input dimensions.</p>
+<figure class="fig chart">
+<figcaption>Fig. 1: Aggregate tokens per second by real batch shape (D028)</figcaption>
 <div role="img" aria-label="Measured aggregate throughput: B=1 45.4, B=2 68.1, B=4 102.1, B=8 125.8 tokens per second. The B=4 bar has a caveat, described below the figure.">
-<ul class="bars">
-<li><span class="key">B=1</span><span class="bar-track"><span class="bar" style="width:32.43%"></span></span><span class="val">45.4</span></li>
-<li><span class="key">B=2</span><span class="bar-track"><span class="bar" style="width:48.64%"></span></span><span class="val">68.1</span></li>
-<li><span class="key">B=4</span><span class="bar-track"><span class="bar" style="width:72.93%"></span></span><span class="val">102.1</span></li>
-<li><span class="key">B=8</span><span class="bar-track"><span class="bar" style="width:89.86%"></span></span><span class="val">125.8</span></li>
-</ul>
-<div class="axis"><span></span><span class="axis-ticks"><span style="left:0">0</span><span style="left:35.71%">50</span><span style="left:71.43%">100</span></span><span>tok/s</span></div>
+<div class="rows">
+<div class="row"><span class="lab">B=1</span><span class="plot"><i class="bar" style="width:32.43%"></i></span><span class="val">45.4</span></div>
+<div class="row"><span class="lab">B=2</span><span class="plot"><i class="bar" style="width:48.64%"></i></span><span class="val">68.1</span></div>
+<div class="row"><span class="lab">B=4</span><span class="plot"><i class="bar" style="width:72.93%"></i></span><span class="val">102.1</span></div>
+<div class="row"><span class="lab">B=8</span><span class="plot"><i class="bar" style="width:89.86%"></i></span><span class="val">125.8</span></div>
 </div>
-<figcaption>Five interleaved rounds, steady state, on the Qwen2.5 ANE decode substrate. Batch=8 gives higher aggregate throughput at a higher memory cost. The B=4 caveat is below.</figcaption>
+<div class="axis"><span class="plot"><span style="left:0">0</span><span style="left:35.71%">50</span><span style="left:71.43%">100</span></span><span class="unit">tok/s</span></div>
+</div>
+<p class="cap">Five interleaved rounds, steady state, on the Qwen2.5 ANE decode substrate. Batch=8 gives higher aggregate throughput at a higher memory cost. The B=4 caveat is below.</p>
 </figure>
-<p>B=4 is the measured efficiency knee for this setup. The sweep timed single-function probe artifacts. Their output quality wasn’t validated, and the batch geometry hadn’t yet been carried into a deployable model. A later perplexity check on the B=4 probe, dated 3 July 2026, found its output logits roughly 1000 times larger than the B=1 model’s. The repository’s current records don’t resolve that (N/003).</p>
+<p>B=4 is the measured efficiency knee for this setup. The sweep timed single-function probe artifacts whose output quality wasn’t validated, and the batch geometry hadn’t yet been carried into a deployable model. A later perplexity check on the B=4 probe, dated 3 July 2026, found its output logits roughly 1000 times larger than the B=1 model’s, and the repository’s current records don’t resolve that (N/003).</p>
 <p>I first proposed a 57.3 tok/s bandwidth ceiling. A batch-K-per-dispatch sweep on a probe model ruled it out, and so did a LUT2 experiment that cut the weights without increasing throughput. The updated result separates low-depth dispatch overhead from compute cost at 28 layers. <a href="/notes/decode-regimes/">Read the full analysis.</a></p>
 
 <h2 id="lfm">Liquid architecture parity</h2>
@@ -214,44 +214,23 @@ observation: MLComputePlan assignment</code></pre>
 <tr><td><code>lfm_h_after_liv</code></td><td class="numeric">0.999886220</td><td class="numeric">0.017295585</td><td class="pass">Pass</td></tr>
 <tr><td><code>lfm_h_after_gqa</code></td><td class="numeric">0.999761005</td><td class="numeric">0.027863104</td><td class="pass">Pass</td></tr>
 </tbody></table></div>
-<p>The diagnostic artifact exposed 46 outputs. That changed the compiled graph, and only 34 of them passed the ANE gate. The diagnostic divergence is a separate result. It isn’t evidence that the sealed two-output production graph failed. <a href="/notes/lfm-parity/">Read both cases.</a></p>
-<p>A later LFM2.5-1.2B experiment is a separate case. Its layer slices each passed a stricter ANE gate (relative L2 ≤ 0.005), but they failed it once chained. <a href="/notes/lfm-chain/">See N/004.</a></p>
+<p>The diagnostic artifact exposed 46 outputs, which changed the compiled graph, and only 34 of them passed the ANE gate. That’s a separate result, and it isn’t evidence that the sealed two-output production graph failed. <a href="/notes/lfm-parity/">Read both cases.</a></p>
+<p>LFM2.5-1.2B is a separate, later case. Its layer slices each passed a stricter ANE gate (relative L2 ≤ 0.005), but they failed it once chained. <a href="/notes/lfm-chain/">See N/004.</a></p>
 
 <h2 id="native">Running the same program without Core ML</h2>
 <p>In early December 2026 I added a second driver to ANEC’s runner. It hands the exact compiled program to the Neural Engine through <a href="https://github.com/paoloanzn/ane-native">ane-native</a>, an open-source library, instead of through Core ML. On an A18 Pro with a strict-LUT4 LFM3 build, every segment output I dumped was byte-identical to Core ML’s, at 256 and 2,048 context, at the context boundary and after a reset.</p>
-<p>Speed depended on context length. The two drivers tied at 256 tokens. The direct driver’s step-derived decode rate was ahead by 3.5% at 512, 7.3% at 1,024 and 17% at 2,048, on a host whose speed drifted. One run at 1,024 passed my measurement seat with a valid performance flag: +10.7%, 5 of 5 pairs. Its thermal flag wasn’t valid. These rates stop before argmax and sampling, so they aren’t wall-clock tokens per second, and energy wasn’t measured. Core ML is still the qualified production backend. <a href="/notes/native-backend/">Read N/006.</a></p>
+<p>Speed depended on context length. The two drivers tied at 256 tokens, and the direct driver’s step-derived decode rate was ahead by 3.5% at 512, 7.3% at 1,024 and 17% at 2,048, on a host whose speed drifted. One run at 1,024 passed my measurement seat with a valid performance flag (+10.7%, 5 of 5 pairs), though its thermal flag wasn’t valid. These rates stop before argmax and sampling, so they aren’t wall-clock tokens per second, and energy wasn’t measured. Core ML is still the qualified production backend. <a href="/notes/native-backend/">Read N/006.</a></p>
 
-<h2 id="scope">What this doesn’t prove</h2>
-<div class="callout"><span class="label">Limits</span><p>These results don’t establish ANE residency for arbitrary transformer architectures, for every token-processing operation, or for every Core ML or compiler release. The assigned compute unit is a planner result that the API exposes. Numerical parity and measured end-to-end speed are separate experiments, each with its own conditions.</p></div>
-<p>This research is still going. I keep hypotheses, performance projections and experimental stand-in shapes apart from hardware-qualified measurements. Negative results and retractions stay in the record. I don’t quietly replace them with flattering headlines.</p>
+<h2 id="scope">Limits</h2>
+<p>None of this establishes ANE residency for arbitrary transformer architectures, for every token-processing operation, or for every Core ML or compiler release. The assigned compute unit is a planner result that the API exposes. Numerical parity and measured end-to-end speed are separate experiments, each with its own conditions.</p>
+<p>This research is still going. I keep hypotheses, performance projections and experimental stand-in shapes apart from hardware-qualified measurements, and negative results and retractions stay in the record.</p>
 </article>
 </div>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>My independent research covers Apple Neural Engine execution, Core ML graph construction and on-device inference. I’m not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Email me</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Questions about model execution, numerical parity, hardware behavior, or reproducing one of my tests.</p>
-</div>
-<div>
-<span class="label">Pages</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

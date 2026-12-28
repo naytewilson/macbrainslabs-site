@@ -202,7 +202,7 @@ await t('ane-record renders the same-chip label, verbatim claim, hashes, assets,
   assert.ok(art.includes(`href="https://doi.org/${fx.versionDoi}"`));
   assert.ok(art.includes(`href="${fx.siteUrl}"`));
   assert.ok(!html.includes('Prose that must never be rendered'), 'release prose leaked into the page');
-  assert.ok(html.includes('Seven checks stand between upstream and this page.'));
+  assert.ok(html.includes('has to pass seven checks to be listed.'));
   const block = renderIndexBlock({ records: [rec, legacy] });
   assert.ok(block.includes(`<a href="${fx.siteUrl}"><span class="id">v0.2.0</span>`));
   assert.ok(block.includes('not cross-device replication'));

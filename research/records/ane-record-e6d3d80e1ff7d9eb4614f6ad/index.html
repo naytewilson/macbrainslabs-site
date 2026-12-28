@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>Qwen2.5-1.5B Core ML package against an fp32 reference · MacBrains Labs</title>
 <meta name="description" content="One Mac, one prompt, against an fp32 reference of the original weights: cpuAndGPU matches for 7 tokens, cpuAndNeuralEngine (ANE inferred) differs from the first, cpuOnly gives NaN. No novelty claim.">
 <meta property="og:type" content="website">
@@ -30,7 +29,10 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -102,9 +104,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/" aria-current="page">Research</a>
 <a href="/methods/">Methods</a>
@@ -113,14 +114,13 @@
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head" data-tag="ane-record-e6d3d80e1ff7d9eb4614f6ad" data-record-kind="package">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / <a href="/research/">Research record</a> / Record v0.5.0</p>
 <h1>Published Qwen2.5-1.5B Core ML package against an fp32 reference of its original weights: the GPU output follows the reference for 7 tokens, the ANE output differs from the first token, and cpuOnly returns NaN</h1>
-<p class="lede">A package research record: the reviewed package, republished byte for byte. Same-chip rerun: repeatability only, not cross-device replication. Three Core ML compute units of one published model package compared with an fp32 CPU reference; ANE execution INFERRED from the Core ML compute plan; no novelty claim.</p>
+<p class="lede">This is the reviewed package for one research record, republished byte for byte. Same-chip rerun: repeatability only, not cross-device replication. Three Core ML compute units of one published model package compared with an fp32 CPU reference; ANE execution INFERRED from the Core ML compute plan; no novelty claim.</p>
 <dl class="facts">
 <div><dt>Version</dt><dd>v0.5.0 · released <time datetime="2026-11-22">22 Nov 2026</time></dd></div>
 <div><dt>Runs</dt><dd>20 counted runs, 20 pass, 0 fail</dd></div>
@@ -157,7 +157,7 @@
 <tr><td>dispatch-cpuonly</td><td><code>58d8e4773ce086c1edddfedbdd6db5355b08c3d1dd21a6464008e4de58a09afe</code><br>committed at <code>7915d08f</code></td><td>cleanroom-d58fb354<br><code>d58fb354</code></td><td class="numeric">5</td><td class="numeric">5</td><td class="numeric">5</td></tr>
 <tr><td>fp32-reference</td><td><code>b9c6730f68f62e3ffd83690e7345c6eb4ceb3d92de4f17733cc0bde273088d19</code><br>committed at <code>7915d08f</code></td><td>cleanroom-d58fb354<br><code>d58fb354</code></td><td class="numeric">5</td><td class="numeric">5</td><td class="numeric">5</td></tr>
 </tbody></table></div>
-<p class="table-caption">Recounted from each arm's execution log, republished exactly as reviewed.</p>
+<p class="table-caption cap">Recounted from each arm's execution log, republished exactly as reviewed.</p>
 
 <h2 id="notes"><span class="sec">03</span>Notes at publication</h2>
 <p>These notes correct labels in the reviewed files without changing them; any change to those bytes would break the reviewed hash.</p>
@@ -202,35 +202,14 @@
 <tr><td><a href="https://github.com/macbrainslabs/ane-research-records/blob/ane-record-e6d3d80e1ff7d9eb4614f6ad/records/ane-record-e6d3d80e1ff7d9eb4614f6ad/package/execution-log/58d8e4773ce086c1edddfedbdd6db5355b08c3d1dd21a6464008e4de58a09afe.jsonl">package/execution-log/58d8e4773ce086c1edddfedbdd6db5355b08c3d1dd21a6464008e4de58a09afe.jsonl</a></td><td class="numeric">4,500</td><td><code>bc383eb16358079b05fbca94872ac7756c967f64e326f02394c2d38a543dc8ec</code></td></tr>
 <tr><td><a href="https://github.com/macbrainslabs/ane-research-records/blob/ane-record-e6d3d80e1ff7d9eb4614f6ad/records/ane-record-e6d3d80e1ff7d9eb4614f6ad/package/execution-log/b9c6730f68f62e3ffd83690e7345c6eb4ceb3d92de4f17733cc0bde273088d19.jsonl">package/execution-log/b9c6730f68f62e3ffd83690e7345c6eb4ceb3d92de4f17733cc0bde273088d19.jsonl</a></td><td class="numeric">4,480</td><td><code>72eee97880ebd436a2f5d96bda7d6a5d0cb1cec15f2f45af5bb59ba35530352d</code></td></tr>
 </tbody></table></div>
-<p class="table-caption"><code>package/</code> holds all 840 files byte for byte. The <a href="https://github.com/macbrainslabs/ane-research-records/releases/tag/ane-record-e6d3d80e1ff7d9eb4614f6ad">GitHub release ane-record-e6d3d80e1ff7d9eb4614f6ad</a> also carries the whole package as <code>package-v050-20261122.tar</code> (188,947,968 bytes, <code>28dd41f1f0acacf62b6522f6a18e728ce948264bddee21177aeee66601eabfff</code>) with <code>SHA256SUMS</code>; <code>scripts/verify.mjs</code> in the <a href="https://github.com/macbrainslabs/ane-research-records">record repository</a> re-checks every hash and count.</p>
+<p class="table-caption cap"><code>package/</code> holds all 840 files byte for byte. The <a href="https://github.com/macbrainslabs/ane-research-records/releases/tag/ane-record-e6d3d80e1ff7d9eb4614f6ad">GitHub release ane-record-e6d3d80e1ff7d9eb4614f6ad</a> also carries the whole package as <code>package-v050-20261122.tar</code> (188,947,968 bytes, <code>28dd41f1f0acacf62b6522f6a18e728ce948264bddee21177aeee66601eabfff</code>) with <code>SHA256SUMS</code>; <code>scripts/verify.mjs</code> in the <a href="https://github.com/macbrainslabs/ane-research-records">record repository</a> re-checks every hash and count.</p>
 </article>
 </div>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>Independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. Not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Correspondence</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Model execution, numerical parity, hardware behavior, reproducible tests.</p>
-</div>
-<div>
-<span class="label">Index</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

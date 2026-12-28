@@ -216,6 +216,7 @@ async function run() {
     await browser('press', 'Enter');
     const { result: skipped } = await browser('eval', 'location.hash');
     assert.equal(skipped, '#main', 'Enter activates the skip link');
+    await browser('open', base + '/publications/');
     const { result: initialOpen } = await browser('eval', "document.querySelector('details')?.open");
     assert.equal(typeof initialOpen, 'boolean', 'native details available');
     await browser('focus', 'details summary');

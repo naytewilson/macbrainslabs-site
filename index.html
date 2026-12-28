@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d0f0f">
 <meta name="apple-mobile-web-app-title" content="MacBrains Labs">
-<title>Apple Neural Engine, measured · MacBrains Labs</title>
+<title>Apple Neural Engine research by Nayte Wilson · MacBrains Labs</title>
 <meta name="description" content="Independent Apple Silicon research: Core ML MIL generation, Apple Neural Engine execution placement, LUT4 decoding, numerical parity, and reproducible experiments.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MacBrains Labs">
-<meta property="og:title" content="Apple Neural Engine, measured">
+<meta property="og:title" content="Apple Neural Engine research by Nayte Wilson">
 <meta property="og:description" content="Independent Apple Silicon research: Core ML MIL generation, Apple Neural Engine execution placement, LUT4 decoding, numerical parity, and reproducible experiments.">
 <meta property="og:url" content="https://macbrainslabs.org/">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,9 +19,9 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MacBrains Labs. Look beneath the claim. Independent Apple Silicon research.">
+<meta property="og:image:alt" content="Apple Neural Engine research by Nayte Wilson">
 <meta name="twitter:image" content="https://macbrainslabs.org/assets/social-card.png">
-<meta name="twitter:image:alt" content="MacBrains Labs. Look beneath the claim.">
+<meta name="twitter:image:alt" content="Apple Neural Engine research by Nayte Wilson">
 <link rel="canonical" href="https://macbrainslabs.org/">
 <link rel="icon" href="/assets/brand-mark-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
@@ -29,7 +29,11 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/home.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script src="/home.js" defer></script>
 <script type="application/ld+json">
 {
@@ -61,10 +65,10 @@
 }
 </script>
 </head>
-<body class="home">
+<body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="shell header">
-<a class="brand" href="/" aria-label="MacBrains Labs home"><img src="/assets/brand-mark-96.png" width="44" height="44" alt=""><span>MacBrains <b>Labs</b></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/">Research</a>
 <a href="/methods/">Methods</a>
@@ -75,113 +79,168 @@
 </nav>
 </header>
 <main id="main">
-<section class="shell hero" aria-labelledby="hero-title">
-<div class="hero-copy">
-<h1 id="hero-title">Where did it really run?</h1>
-<p class="lede">I build language models for the Neural Engine in my MacBook and write down what actually happened.</p>
-<p class="intro">Where the work ran, whether the numbers came out right, and what I still can’t prove. Every number here names the exact model build it was measured on, and the failures stay in.</p>
-<div class="hero-actions"><a class="button orange" href="#research">See what I found</a><a class="quiet-link" href="#method">How I work</a></div>
-<p class="intro-entry">New to the Neural Engine? <a href="/start/">Start with the one-minute guide</a></p>
-</div>
+<div class="hero">
+<canvas class="light" aria-hidden="true"></canvas>
 <figure class="notch-stage">
-<div class="notch-frame" role="img" aria-label="Notch walks across a responsive floor, folds into a folio, and reveals a suspended etched MacBrains emblem swaying above its reflection."><video class="notch-video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback width="1350" height="1890" poster="/assets/notch-first.webp" aria-hidden="true"><source src="/assets/notch-v13-mobile.mp4" type="video/mp4" media="(max-width: 700px)"><source src="/assets/notch-v13.mp4" type="video/mp4"></video><img class="notch-still" src="/assets/notch-still.webp" width="1350" height="1890" alt="Notch's finished folio: the etched MacBrains emblem suspended above its reflection." loading="lazy" decoding="async"></div>
-<figcaption><span class="notch-caption">That’s Notch, the lab dog. No sound, and Notch holds still if your device asks for reduced motion.</span></figcaption>
+<div class="notch-frame" role="img" aria-label="Notch, a dog drawn in short white dashes with red eyes, stands above a wireframe reflection, then folds up into a case that opens on a swaying MacBrains emblem."><div class="notch-film"><video class="notch-video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback width="1350" height="1890" poster="/assets/notch-first.webp" aria-hidden="true"><source src="/assets/notch-v13-mobile.mp4" type="video/mp4" media="(max-width: 700px)"><source src="/assets/notch-v13.mp4" type="video/mp4"></video><img class="notch-still" src="/assets/notch-standing.webp" width="1350" height="1890" alt="Notch, a dog drawn in short white dashes with red eyes, standing above a wireframe reflection." loading="lazy" decoding="async"></div></div>
 </figure>
-</section>
+<div class="hero-copy">
+<h1>I build language models for the Neural Engine in my MacBook.</h1>
+</div>
+</div>
 
-<section class="paper-section" id="research" aria-labelledby="research-title">
-<div class="shell research-layout">
-<aside class="research-index">
-<h2 id="research-title">What I found</h2>
-<p>Three questions I keep asking. Each one needs a different kind of proof.</p>
-<nav aria-label="Research findings"><a href="#placement">Where did it run?</a><a href="#parity">Was the math right?</a><a href="#performance">Is it actually faster?</a></nav>
-<p class="index-note">I keep those three apart on purpose. What the compiler planned, what the model got right and how fast it went are different questions, and mixing them up is how bad claims happen.</p>
-</aside>
-<div class="folios">
+<div class="band">
+<canvas class="light" aria-hidden="true"></canvas>
+<div class="wrap intro">
+<p class="lit">I’m Nayte Wilson, and this is where I write up how it goes. MacBrains Labs is my independent research notebook on Apple Silicon: how programs get compiled, where the work gets assigned and what the results can actually back up.</p>
+<p>If the Neural Engine is new to you, the <a href="/start/">one-minute guide</a> explains the terms. The dog is Notch.</p>
+</div>
+</div>
 
-<article class="folio" id="placement" aria-labelledby="placement-h">
-<p class="topic">Where did it run? · Qwen2.5 1.5B, 28 layers, LUT4</p>
-<h3 id="placement-h">Mostly assigned to the Neural Engine.</h3>
-<p class="folio-intro">Before I say anything about the hardware, I check where the compiler actually put each operation.</p>
-<div class="placement-numbers"><div><strong>2,147</strong><span>operations assigned to the Neural Engine</span></div><div><strong>82</strong><span>operations assigned to the CPU</span></div></div>
-<figure class="ledger-figure">
-<svg class="ledger ledger-wide" shape-rendering="crispEdges" viewBox="0 0 838.5 94.5" role="img" aria-labelledby="lw-t" data-ane="2147" data-cpu="82" data-rows="16"><title id="lw-t">2,229 cells, one per operation: 2,147 assigned to the Neural Engine, 82 assigned to the CPU.</title><defs><pattern id="lw-ane" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-ane" width="4.5" height="4.5"/></pattern><pattern id="lw-cpu" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-cpu" width="4.5" height="4.5"/></pattern></defs><rect x="0" y="0" width="804" height="96" fill="url(#lw-ane)"/><rect x="804" y="0" width="6" height="18" fill="url(#lw-ane)"/><rect x="804" y="18" width="6" height="78" fill="url(#lw-cpu)"/><rect x="810" y="0" width="24" height="96" fill="url(#lw-cpu)"/><rect x="834" y="0" width="6" height="30" fill="url(#lw-cpu)"/></svg>
-<svg class="ledger ledger-narrow" shape-rendering="crispEdges" viewBox="0 0 334.5 238.5" role="img" aria-labelledby="ln-t" data-ane="2147" data-cpu="82" data-rows="40"><title id="ln-t">2,229 cells, one per operation: 2,147 assigned to the Neural Engine, 82 assigned to the CPU.</title><defs><pattern id="ln-ane" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-ane" width="4.5" height="4.5"/></pattern><pattern id="ln-cpu" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-cpu" width="4.5" height="4.5"/></pattern></defs><rect x="0" y="0" width="318" height="240" fill="url(#ln-ane)"/><rect x="318" y="0" width="6" height="162" fill="url(#ln-ane)"/><rect x="318" y="162" width="6" height="78" fill="url(#ln-cpu)"/><rect x="324" y="0" width="6" height="240" fill="url(#ln-cpu)"/><rect x="330" y="0" width="6" height="174" fill="url(#ln-cpu)"/></svg>
-<figcaption class="bar-label"><span>Shipped build, rerun on 30 October 2026, <code>infer</code> function, one cell per operation</span><span>96.3% / 3.7%</span></figcaption>
+<div class="wrap results">
+<div class="split open-results">
+<h2 id="research">What I’ve found so far</h2>
+<p>Most of my work is checking three things about a model: where the compiler puts it, whether its output is right and how fast it runs. Each one needs its own test. A model can be assigned entirely to the Neural Engine and still get the math wrong.</p>
+</div>
+
+<section aria-labelledby="placement">
+<h3 id="placement">Qwen2.5 is mostly assigned to the Neural Engine</h3>
+<figure class="ledger-figure fig">
+<div class="builds" role="group" aria-label="Which build to draw" hidden><button type="button" data-ane="2090" data-cpu="79" aria-pressed="false">June<span class="yr"> 2026</span>, <code>infer</code></button><button type="button" data-ane="2147" data-cpu="82" aria-pressed="true">Shipped, <code>infer</code></button><button type="button" data-ane="2360" data-cpu="13" aria-pressed="false">Shipped, <code>prefill</code></button></div>
+<div class="ledger-draw">
+<svg class="ledger ledger-wide" viewBox="0 0 894 96" role="img" aria-labelledby="lw-t" data-ane="2147" data-cpu="82" data-rows="16"><title id="lw-t">2,229 cells, one per operation: 2,147 assigned to the Neural Engine, 82 assigned to the CPU.</title><defs><pattern id="lw-ane" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-ane" x=".3" y="1.6" width="4.6" height="1.9" rx=".95"/></pattern><pattern id="lw-cpu" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-cpu" x=".3" y="1.6" width="4.6" height="1.9" rx=".95"/></pattern></defs><rect x="0" y="0" width="804" height="96" fill="url(#lw-ane)"/><rect x="804" y="0" width="6" height="18" fill="url(#lw-ane)"/><rect x="804" y="18" width="6" height="78" fill="url(#lw-cpu)"/><rect x="810" y="0" width="24" height="96" fill="url(#lw-cpu)"/><rect x="834" y="0" width="6" height="30" fill="url(#lw-cpu)"/></svg>
+<svg class="ledger ledger-narrow" viewBox="0 0 360 240" role="img" aria-labelledby="ln-t" data-ane="2147" data-cpu="82" data-rows="40"><title id="ln-t">2,229 cells, one per operation: 2,147 assigned to the Neural Engine, 82 assigned to the CPU.</title><defs><pattern id="ln-ane" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-ane" x=".3" y="1.6" width="4.6" height="1.9" rx=".95"/></pattern><pattern id="ln-cpu" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="c-cpu" x=".3" y="1.6" width="4.6" height="1.9" rx=".95"/></pattern></defs><rect x="0" y="0" width="318" height="240" fill="url(#ln-ane)"/><rect x="318" y="0" width="6" height="162" fill="url(#ln-ane)"/><rect x="318" y="162" width="6" height="78" fill="url(#ln-cpu)"/><rect x="324" y="0" width="6" height="240" fill="url(#ln-cpu)"/><rect x="330" y="0" width="6" height="174" fill="url(#ln-cpu)"/></svg>
+</div>
+<figcaption>One dash per operation. The few set apart at the end are the CPU, the rest are the Neural Engine.</figcaption>
 </figure>
-<div class="finding"><p class="finding-h">What this shows</p><p>Apple’s MLComputePlan reports which device each operation is assigned to, in this exact compiled model. The 82 on the CPU are the argmax at the very end of the language-model head, the step that picks the output token. An earlier June 2026 build of the same model reported <strong>2,090 ANE / 79 CPU</strong>, with the same argmax tail on the CPU. Both runs are on the evidence page.</p></div>
-<figure class="fragment" data-ui><div class="fragment-bar">ane_compute_plan.swift, lines 14 to 21</div><pre><code>if let usage = plan.deviceUsage(for: op) {
-    switch usage.preferred {
-    case .cpu: name = "CPU"
-    case .gpu: name = "GPU"
-    case .neuralEngine: name = "ANE"
-    @unknown default: name = "?"
-    }
-} else { name = "none" }</code></pre><figcaption>This is the part of my tool that asks Core ML where each operation goes. Note the word <code>preferred</code>. It’s the plan, not a trace. <a href="/evidence/qwen-placement/ane_compute_plan.swift">Full source</a></figcaption></figure>
-<div class="limit"><p class="limit-h">What it doesn’t prove</p><p>An assignment isn’t proof the work stayed on the Neural Engine while it ran. It also says nothing about speed, or about whether the model’s answers are any good.</p></div>
-<a class="source-link" href="/evidence/qwen-placement/">See the placement evidence</a>
-</article>
-
-<article class="folio" id="parity" aria-labelledby="parity-h">
-<p class="topic">Was the math right? · LFM2.5 1.2B, single layers and the full 16-layer chain</p>
-<h3 id="parity-h">Every slice passed. The chain didn’t.</h3>
-<p class="folio-intro">That failure was useful. It changed what I tested next.</p>
-<div class="chain-diagram" role="img" aria-label="Individual layer slices pass, but the composed 16-layer chain does not meet the parity gate"><div><span class="chain-node">Slice</span><span class="chain-node">Slice</span><span class="chain-node">Slice</span><span class="chain-ellipsis">…</span></div><div class="chain-result"><span>16-layer chain</span><strong>Parity gate missed</strong></div></div>
-<div class="finding"><p class="finding-h">What happened</p><p>Each layer slice on its own, and the final head, matched the reference within a 0.005 relative-L2 gate on the Neural Engine. Put all 16 layers together and the chain and its token logits didn’t.</p></div>
-<div class="limit"><p class="limit-h">What it doesn’t prove</p><p>Layers that pass one at a time don’t add up to a correct model. The whole chain has to be tested.</p></div>
-<a class="source-link" href="/notes/lfm-chain/">Read the chain investigation</a>
-</article>
-
-<article class="folio" id="performance" aria-labelledby="performance-h">
-<p class="topic">Is it actually faster? · A18 Pro, decode speed, batch sweeps</p>
-<h3 id="performance-h">I was wrong about the speed limit.</h3>
-<p class="folio-intro">The measurements didn’t match my explanation, so the explanation had to go.</p>
-<div class="hypothesis"><p class="hyp-h">What I thought</p><p><s>A 57.3 tok/s ceiling set by memory bandwidth.</s></p><p class="hyp-h">What the measurements showed</p><p>Smaller weights didn’t speed it up. More work per dispatch did.</p></div>
-<div class="finding"><p class="finding-h">How I got it wrong</p><p>I got that ceiling by dividing a compiler planning figure by the size of the weight file. Then smaller LUT2 weights gave no matching speedup, and putting more work in each dispatch went right past the supposed limit. So I retracted it. At the full 28-layer production depth, per-layer compute takes up more of each step than the fixed cost of a dispatch.</p></div>
-<div class="limit"><p class="limit-h">What it doesn’t prove</p><p>The batch sweep timed probe builds whose output quality wasn’t validated. A later perplexity check on the B=4 probe found its logits roughly 1000 times larger than the B=1 model’s, and the records don’t resolve that. A speed result also only holds for its own device, build and run conditions. Not for every model or workload.</p></div>
-<div class="finding"><p class="finding-h">Newest, 5 December 2026</p><p>I ran the same compiled LFM3 program through Core ML and through a direct Neural Engine driver. The outputs were identical on every case I ran, and the direct driver’s gain per decode step grew with context: <strong>+10.7%</strong> at 1,024 tokens in the one seat-valid run. Those are step times, not wall-clock tokens per second. <a href="/notes/native-backend/">Read N/006</a>.</p></div>
-<a class="source-link" href="/notes/decode-regimes/">Read the measurement notes</a>
-</article>
-
-</div>
-</div>
-</section>
-
-<section class="method-section shell" id="method" aria-labelledby="method-title">
-<div class="section-heading"><h2 id="method-title">How I work</h2><p>I keep what I built, what I saw and what I think it means in separate piles.</p>
-<figure class="fragment fragment-dark" data-ui><div class="fragment-bar">Raw output excerpt, shipped build, rerun on 30 October 2026</div><pre><code>total ops: 6251
-  none   4022  (64.3%)
-  ANE   2147  (34.3%)
-  CPU     82  (1.3%)
-
-=== assigned-compute ops only (ANE+CPU+GPU = 2229) ===
-  ANE  2147  (96.3% of compute)
-  CPU    82  (3.7% of compute)
-  GPU     0  (0.0% of compute)</code></pre><figcaption>What my compute-plan tool printed for the shipped build of <code>qwen25_monolithic_full_lut4.mlmodelc</code>, <code>infer</code> function. The 4022 “none” entries are 3808 constants, 213 <code>constexpr_lut_to_dense</code> weight expansions and 1 identity, so none of them gets a device. <a href="/evidence/qwen-placement/rerun_2026-10-30.txt">The whole file</a></figcaption></figure></div>
-<div class="method-list">
-<details open><summary>Build the real thing <i aria-hidden="true">+</i></summary><div><p>I start from the actual program and how it gets compiled. Native Swift, MIL I write by hand, my own compiler (ANEC) and Apple’s public Core ML tools. One experimental driver skips Core ML and calls Apple’s Neural Engine framework directly, from user space. That keeps every boundary out in the open. No entitlement bypasses and no private kernel access.</p><a href="/methods/#stack">The build stack</a></div></details>
-<details><summary>Count every operation <i aria-hidden="true">+</i></summary><div><p>I go through state reads and writes, projections, norms and the output tail. What the compiler says it planned stays separate from any evidence of what actually ran.</p><a href="/notes/qwen-lut4/">The placement audit</a></div></details>
-<details><summary>Keep the failures <i aria-hidden="true">+</i></summary><div><p>I compare the numbers at every boundary I can expose. When a chain fails, an output tail lands somewhere I didn’t expect, or a hypothesis falls apart, it stays in the record next to what worked.</p><a href="/notes/lfm-parity/">The parity case study</a></div></details>
-</div>
-</section>
-
-<section class="record-section" id="record" aria-labelledby="record-title">
-<div class="shell">
-<div class="section-heading record-head"><h2 id="record-title">The whole notebook</h2><p>Short notes on what passed, what drifted and which ideas didn’t hold up, each tied to its sources. Plus archived releases you can check yourself, without taking my word for it.</p></div>
-<div class="record-grid">
+<div class="split">
 <div>
-<p class="list-h">Notes</p>
+<p>This is Qwen2.5 1.5B, with 28 layers and LUT4 weights. The first thing I check on any build is which device the compiler gave each operation to, and in the shipped build it gave 2,147 operations to the Neural Engine and 82 to the CPU. The 82 are the argmax at the very end of the language-model head, the step that picks the output token.</p>
+<p>The counts come from Apple’s MLComputePlan. That’s Core ML’s plan, not a trace, so it can’t show that the work stayed on the Neural Engine while it ran. It also says nothing about speed, or about whether the model’s answers are any good.</p>
+<p>All the runs are on the <a href="/evidence/qwen-placement/">placement evidence page</a>, along with the <a href="/evidence/qwen-placement/ane_compute_plan.swift">tool that counts them</a> and <a href="/evidence/qwen-placement/rerun_2026-10-30.txt">what it printed for the shipped build</a>.</p>
+</div>
+<div class="scroll"><table>
+<caption>Operations by assigned device</caption>
+<thead><tr><th scope="col">Device</th><th scope="col">June 2026 <code>infer</code></th><th scope="col">Shipped <code>infer</code></th><th scope="col">Shipped <code>prefill</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">Neural Engine</th><td>2,090</td><td>2,147</td><td>2,360</td></tr>
+<tr><th scope="row">CPU</th><td>79</td><td>82</td><td>13</td></tr>
+<tr><th scope="row">GPU</th><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">No device</th><td>4,242</td><td>4,022</td><td>4,735</td></tr>
+<tr><th scope="row">All operations</th><td>6,411</td><td>6,251</td><td>7,108</td></tr>
+<tr class="sum"><th scope="row">ANE share of assigned</th><td>96.4%</td><td>96.3%</td><td>99.5%</td></tr>
+</tbody></table>
+<p class="cap">Both shipped columns were run on 30 October 2026. In shipped <code>infer</code>, the 4,022 with no device are 3,808 constants, 213 <code>constexpr_lut_to_dense</code> weight expansions and 1 identity.</p></div>
+</div>
+</section>
+
+<section class="split" aria-labelledby="parity">
+<div>
+<h3 id="parity">The full LFM2.5 chain misses the parity gate</h3>
+<p>I checked LFM2.5 1.2B in slices first, then with all 16 layers chained together. Each layer slice on its own, and the final head, matched the reference within a 0.005 relative-L2 gate on the Neural Engine. The full chain and its token logits missed it.</p>
+<p>Passing one layer at a time doesn’t add up to a correct model, so the whole chain has to be tested. <a href="/notes/lfm-chain/">The chain investigation</a> has the numbers.</p>
+</div>
+<figure class="fig chart" style="--gate:76.92%">
+<figcaption>Error against the reference, relative L2</figcaption>
+<div class="rows gated">
+<button type="button" class="row" aria-pressed="false" data-read="229 of 229 assigned operations on the Neural Engine. Relative L2 was 0.002401 there and 0.000330 on the CPU."><span class="lab">Layers 0-4</span><span class="plot"><i class="link" style="left:5.08%;width:31.86%"></i><i class="dot cpu" style="left:5.08%"></i><i class="dot" style="left:36.94%"></i></span><span class="val">0.002401</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="457 of 457 assigned operations on the Neural Engine. Relative L2 was 0.003764 there and 0.000474 on the CPU."><span class="lab">Layers 0-8</span><span class="plot"><i class="link" style="left:7.29%;width:50.62%"></i><i class="dot cpu" style="left:7.29%"></i><i class="dot" style="left:57.91%"></i></span><span class="val">0.003764</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="553 of 553 assigned operations on the Neural Engine. Relative L2 was 0.003660 there and 0.001091 on the CPU."><span class="lab">Layers 8-16</span><span class="plot"><i class="link" style="left:16.78%;width:39.52%"></i><i class="dot cpu" style="left:16.78%"></i><i class="dot" style="left:56.31%"></i></span><span class="val">0.003660</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="11 of 11 assigned operations on the Neural Engine. Relative L2 was 0.000395 there and 0.001287 on the CPU, and the top-1 token matched the reference."><span class="lab">Norm + head</span><span class="plot"><i class="link" style="left:6.08%;width:13.72%"></i><i class="dot cpu" style="left:19.80%"></i><i class="dot" style="left:6.08%"></i></span><span class="val">0.000395</span></button>
+<button type="button" class="row miss" aria-pressed="true" data-read="Chained on the Neural Engine, relative L2 was 0.005975, over the 0.005 gate. The same chain on the CPU stayed at 0.001204."><span class="lab">All 16 layers</span><span class="plot"><i class="link" style="left:18.52%;width:73.40%"></i><i class="dot cpu" style="left:18.52%"></i><i class="dot miss" style="left:91.92%"></i></span><span class="val">0.005975</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">0</span><span class="far" style="left:38.46%">0.0025</span><span style="left:76.92%">0.005 gate</span></span></div>
+<p class="key"><span><i class="dot"></i>Neural Engine</span><span><i class="dot cpu"></i>CPU</span></p>
+<p class="read" aria-live="polite">Chained on the Neural Engine, relative L2 was 0.005975, over the 0.005 gate. The same chain on the CPU stayed at 0.001204.</p>
+</figure>
+</section>
+
+<section class="split" aria-labelledby="performance">
+<div>
+<h3 id="performance">I was wrong about what limits decode speed</h3>
+<p>On the A18 Pro, I thought decode speed had a <s>57.3 tok/s ceiling set by memory bandwidth</s>. I got that number by dividing a compiler planning figure by the size of the weight file. Then smaller LUT2 weights gave no matching speedup, and putting more work in each dispatch went right past the supposed limit, so I retracted it.</p>
+</div>
+<div>
+<figure class="fig chart" style="--gate:44.08%">
+<figcaption>Total tokens per second by batch size, on probe builds</figcaption>
+<div class="rows gated struck">
+<button type="button" class="row" aria-pressed="false" data-read="B=1 ran at 45.4 tok/s. Everything else is compared with this."><span class="lab">B=1</span><span class="plot"><i class="bar" style="width:34.92%"></i></span><span class="val">45.4</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="B=2 ran at 68.1 tok/s in total, 1.50× B=1. The fixed cost is spread over more work."><span class="lab">B=2</span><span class="plot"><i class="bar" style="width:52.38%"></i></span><span class="val">68.1</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="B=4 ran at 102.1 tok/s in total, 2.25× B=1. Bigger batches start giving less back after this on the 8 GB machine."><span class="lab">B=4</span><span class="plot"><i class="bar" style="width:78.54%"></i></span><span class="val">102.1</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="B=8 ran at 125.8 tok/s in total, 2.77× B=1, and costs more memory."><span class="lab">B=8</span><span class="plot"><i class="bar" style="width:96.77%"></i></span><span class="val">125.8</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">0</span><span style="left:44.08%"><s>57.3 ceiling</s></span><span class="far" style="left:76.92%">100</span></span></div>
+<p class="read" aria-live="polite">B=4 ran at 102.1 tok/s in total, 2.25× B=1. Bigger batches start giving less back after this on the 8 GB machine.</p>
+</figure>
+<div class="beside">
+<p>The batch sweep behind this timed probe builds whose output quality wasn’t validated. When the B=4 probe later got a perplexity check, its logits were roughly 1000 times larger than the B=1 model’s, and the records don’t resolve that. Any speed result here also only holds for its own device, build and run conditions.</p>
+<p>At the full 28-layer production depth, per-layer compute takes up more of each step than the fixed cost of a dispatch. <a href="/notes/decode-regimes/">The measurement notes</a> cover the whole thing.</p>
+</div>
+</div>
+</section>
+
+<section class="split" aria-labelledby="native">
+<div>
+<h3 id="native">Skipping Core ML helps at longer contexts</h3>
+<p>This is the newest result, from 5 December 2026. I ran the same compiled LFM3 program through Core ML and through a direct Neural Engine driver. The outputs were identical on every case I ran, and the direct driver’s gain per decode step grew with context, with +10.7% at 1,024 tokens in the one seat-valid run.</p>
+<p>Those are step times, not wall-clock tokens per second. Even the valid run has limits, and Core ML is still my production backend. <a href="/notes/native-backend/">N/006</a> has the details.</p>
+</div>
+<div>
+<figure class="fig chart zero" style="--gate:16.67%">
+<figcaption>Direct driver against Core ML, change in decode-step rate by context length</figcaption>
+<div class="rows gated">
+<button type="button" class="row" aria-pressed="false" data-read="At 256 tokens: 45.21 tok/s direct, 45.96 through Core ML, over 3 pairs of runs. My measurement seat marked it not valid for performance."><span class="lab">256</span><span class="plot"><i class="bar open neg" style="left:10.00%;width:6.67%"></i></span><span class="val">−1.6%</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 512 tokens: 46.03 tok/s direct, 44.48 through Core ML, over 2 pairs. A first pair is left out, and with it the gain reads +18%. My measurement seat marked it not valid for performance."><span class="lab">512</span><span class="plot"><i class="bar open" style="left:16.67%;width:14.58%"></i></span><span class="val">+3.5%</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 1,024 tokens: 43.66 tok/s direct, 40.69 through Core ML, over 3 pairs. My measurement seat marked it not valid for performance."><span class="lab">1,024</span><span class="plot"><i class="bar open" style="left:16.67%;width:30.42%"></i></span><span class="val">+7.3%</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="At 1,024 tokens, the seat-valid run: 43.38 tok/s direct, 39.19 through Core ML, over 5 pairs. The direct driver won all 5."><span class="lab">1,024</span><span class="plot"><i class="bar" style="left:16.67%;width:44.58%"></i></span><span class="val">+10.7%</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 2,048 tokens: 27.30 tok/s direct, 23.34 through Core ML, over 4 pairs, on the shipped plan. My measurement seat marked it not valid for performance."><span class="lab">2,048</span><span class="plot"><i class="bar open" style="left:16.67%;width:70.83%"></i></span><span class="val">+17%</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:16.67%">0</span><span style="left:58.33%">+10%</span><span style="left:100.00%">+20%</span></span></div>
+<p class="key"><span class="k-bar"><i class="bar"></i>Valid for performance</span><span class="k-bar"><i class="bar open"></i>Not valid, because the host’s speed drifted</span></p>
+<p class="read" aria-live="polite">At 1,024 tokens, the seat-valid run: 43.38 tok/s direct, 39.19 through Core ML, over 5 pairs. The direct driver won all 5.</p>
+</figure>
+<figure class="fig chart strip">
+<figcaption>Median step in each of the 5 valid pairs, in milliseconds</figcaption>
+<div class="rows">
+<div class="row"><span class="lab">Direct</span><span class="plot"><i class="tick" style="left:7.00%"></i><i class="tick" style="left:14.67%"></i><i class="tick" style="left:17.00%"></i><i class="tick" style="left:8.67%"></i><i class="tick" style="left:26.67%"></i></span></div>
+<div class="row"><span class="lab">Core ML</span><span class="plot"><i class="tick cpu" style="left:89.33%"></i><i class="tick cpu" style="left:79.67%"></i><i class="tick cpu" style="left:84.00%"></i><i class="tick cpu" style="left:74.67%"></i><i class="tick cpu" style="left:71.67%"></i></span></div>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">22</span><span style="left:33.33%">23</span><span style="left:66.67%">24</span><span style="left:100.00%">25</span></span></div>
+</figure>
+</div>
+</section>
+</div>
+
+<div class="paper">
+<div class="wrap">
+<section class="split" aria-labelledby="method">
+<h2 id="method">How I work</h2>
+<div>
+<p>Every number here is tied to the exact model build I measured it on. I leave in the failures and the things I still can’t prove.</p>
+<p>I start from the actual program and how it gets compiled, using native Swift, MIL I write by hand, my own compiler (ANEC) and Apple’s public Core ML tools. One experimental driver skips Core ML and calls Apple’s Neural Engine framework directly, from user space. None of it uses entitlement bypasses or private kernel access.</p>
+<p>I go through state reads and writes, projections, norms and the output tail, and I keep what the compiler says it planned separate from any evidence of what actually ran. I compare the numbers at every boundary I can expose. If a chain fails, an output tail lands somewhere I didn’t expect or a hypothesis turns out wrong, it stays in the record next to what worked. The methods are open, and they’re <a href="/methods/">all written down</a>.</p>
+<p>I don’t do all of this by hand. AI agents do a lot of the building, running and first-pass checking, under my direction, so when this site says “I ran” or “I measured”, that includes work they did for me.</p>
+</div>
+</section>
+
+<section aria-labelledby="record">
+<h2 id="record">Notes</h2>
 <ul class="notes">
-<li><a href="/notes/qwen-lut4/"><span class="id">N/001</span><div><h3>Which device did the compiler pick?</h3><p>State reads, indexed slices, weight.bin offsets and the non-ANE tail.</p></div><span class="tags">Qwen2.5, MIL, KV state</span></a></li>
-<li><a href="/notes/lfm-parity/"><span class="id">N/002</span><div><h3>Production passed. Debug diverged.</h3><p>LFM block-pair parity, 743/743 assignment and why probes change the experiment.</p></div><span class="tags">LFM, S2, Parity</span></a></li>
-<li><a href="/notes/decode-regimes/"><span class="id">N/003</span><div><h3>I got the ceiling wrong.</h3><p>Batch sweeps, dispatch floors and a hypothesis that measurements overturned.</p></div><span class="tags">A18 Pro, Decode</span></a></li>
-<li><a href="/notes/lfm-chain/"><span class="id">N/004</span><div><h3>The chain missed the gate.</h3><p>LFM2.5-1.2B layer slices meet a strict ANE parity gate. The 16-layer chain and token logits miss it.</p></div><span class="tags">LFM2.5, Parity, Negative</span></a></li>
-<li><a href="/notes/graft-costs/"><span class="id">N/005</span><div><h3>Did either graft pay off?</h3><p>Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, and it has to earn that back.</p></div><span class="tags">Placement, Dispatch, Grafts</span></a></li>
-<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h3>Same program, no Core ML.</h3><p>The same compiled LFM3 program through Core ML and through a direct Neural Engine driver. Identical outputs, and a decode-step gain that grew with context.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
+<li><a href="/notes/qwen-lut4/"><span class="id">N/001</span><div><h3>Where the compiler assigns Qwen2.5</h3><p>State reads, indexed slices, weight.bin offsets and the output tail that isn’t on the ANE.</p></div><span class="tags">Qwen2.5, MIL, KV state</span></a></li>
+<li><a href="/notes/lfm-parity/"><span class="id">N/002</span><div><h3>LFM passes in production and fails in a debug build</h3><p>LFM block-pair parity, 743/743 assignment and why adding probes changes the graph.</p></div><span class="tags">LFM, S2, Parity</span></a></li>
+<li><a href="/notes/decode-regimes/"><span class="id">N/003</span><div><h3>The 57.3 tok/s ceiling was wrong</h3><p>Batch sweeps, the fixed cost of a dispatch and a bandwidth theory the measurements ruled out.</p></div><span class="tags">A18 Pro, Decode</span></a></li>
+<li><a href="/notes/lfm-chain/"><span class="id">N/004</span><div><h3>LFM2.5 fails parity once its layers are chained</h3><p>The LFM2.5-1.2B layer slices meet a strict ANE parity gate, but the 16-layer chain and token logits miss it.</p></div><span class="tags">LFM2.5, Parity, Negative</span></a></li>
+<li><a href="/notes/graft-costs/"><span class="id">N/005</span><div><h3>What two Core ML grafts cost</h3><p>Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, so it has to earn that back through accepted drafts.</p></div><span class="tags">Placement, Dispatch, Grafts</span></a></li>
+<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h3>Running LFM3 without Core ML</h3><p>I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
 </ul>
+</section>
+
+<section aria-labelledby="archive">
+<div class="split">
+<h2 id="archive">Published records</h2>
+<p>These are archived releases you can check for yourself. The <a class="more" href="/publications/">full publication feed</a> has every check behind them, and the <a class="more" href="/research/explore/">evidence explorer</a> searches all of it.</p>
 </div>
-<div>
-<p class="list-h">Publication archive</p>
+<div class="pubs">
 <!-- publications-latest:start -->
 <ul class="notes">
 <li><a href="https://macbrainslabs.org/research/records/ane-record-7663c2bc987a7054b0510871/"><span class="id">v0.6.0</span><div><h3>LFM3-1.7B v0.2.0 on one Apple A18 Pro — identical outputs in 5 of 5 strict-LUT4 matrix runs</h3><p>Same-chip rerun: repeatability only, not cross-device replication. Scope: same-chip, byte-reproducible on Apple A18 Pro (Mac17,5), macOS 27.3 (build 26C60), CoreML 3610.2.3; ANE execution INFERRED from Core ML compute-plan placement; no novelty claim</p><p>5 counted runs kept across 1 clean-room arm: 5 pass, 0 fail · reviewed package <code>7663c2bc987a…</code> · INCLUDE · DOI 10.5281/zenodo.25135880</p></div><span class="tags">Package record · DOI registered</span></a></li>
@@ -192,33 +251,26 @@
 <li><a href="/publications/"><span class="id">v0.1.0</span><div><h3>MacBrains Labs ANE Research Records, 2026: Public Measurement Summaries</h3><p>source-bound curated summary, not raw results</p></div><span class="tags">Archive record · DOI registered</span></a></li>
 </ul>
 <!-- publications-latest:end -->
-<p class="list-more"><a class="more" href="/publications/">Full publication feed</a> · <a class="more" href="/research/explore/">Search the evidence explorer</a></p>
-</div>
-</div>
 </div>
 </section>
 
-<section class="about-section" id="about" aria-labelledby="about-title">
-<div class="shell about-grid">
-<div><h2 id="about-title">Who runs this</h2><a class="button outline" href="/research/">See the full research record</a></div>
-<div class="about-copy">
-<p>I’m Nayte Wilson. MacBrains Labs is my independent research notebook on Apple Silicon: how programs get compiled, where the work gets assigned, and what the results can actually back up. The methods are open, and the limits are part of the work, not footnotes.</p>
-<p>I’m not affiliated with Apple, and I don’t have any special access to the Neural Engine. No result here is universal. Each measurement is about the exact model build, backend, tensor shape and hardware it names.</p>
-<p>My ORCID iD is <a href="https://orcid.org/0009-0003-4026-8212">0009-0003-4026-8212</a>. The public measurement summaries are archived on Zenodo under <a href="https://doi.org/10.5281/zenodo.23798037">DOI 10.5281/zenodo.23798037</a>. If you cite them, cite that version DOI. And to be clear, a DOI means it’s archived. It doesn’t mean it was peer reviewed.</p>
-<p>I don’t do all of this by hand. AI agents do a lot of the building, running and first-pass checking, under my direction. When this site says “I ran” or “I measured”, that’s what it means.</p>
-<p>The tools get the same treatment. <a href="/security/">Two security advisories</a> document bugs that were found and fixed in my private research automation.</p>
-</div>
+<section class="split" aria-labelledby="about">
+<h2 id="about">Who runs this</h2>
+<div>
+<p>Just me. I’m not affiliated with Apple, and I don’t have any special access to the Neural Engine. Each measurement is about the exact model build, backend, tensor shape and hardware it names, so don’t read any of them as universal.</p>
+<p>My ORCID iD is <a href="https://orcid.org/0009-0003-4026-8212">0009-0003-4026-8212</a>. The public measurement summaries are archived on Zenodo under <a href="https://doi.org/10.5281/zenodo.23798037">DOI 10.5281/zenodo.23798037</a>, and that’s the version to cite. The DOI means they’re archived, not that they were peer reviewed.</p>
+<p>I’ve also published <a href="/security/">two security advisories</a> about bugs that were found and fixed in my private research automation.</p>
 </div>
 </section>
+</div>
+</div>
 </main>
 
-<footer class="footer">
-<div class="shell footer-grid">
-<div><a class="brand" href="/"><img src="/assets/brand-mark-96.png" width="36" height="36" alt=""><span>MacBrains <b>Labs</b></span></a><p class="motto">Independent Apple Silicon research by Nayte Wilson.</p></div>
-<div><p class="foot-h">Email me</p><a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a><p>Questions about model execution, numerical parity, hardware behavior, or reproducing one of my tests.</p></div>
-<div><p class="foot-h">Pages</p><ul><li><a href="/research/">Research record</a></li><li><a href="/methods/">Methodology</a></li><li><a href="/notes/">Notes</a></li><li><a href="/publications/">Publications</a></li><li><a href="/security/">Defensive research</a></li><li><a href="/contact/">Contact</a></li></ul></div>
+<footer class="site-footer">
+<div class="wrap">
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
-<div class="shell footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
 </footer>
 </body>
 </html>

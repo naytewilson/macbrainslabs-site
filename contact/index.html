@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>Contact · MacBrains Labs</title>
 <meta name="description" content="Contact MacBrains Labs for independent Apple Silicon research, Core ML and Neural Engine performance measurement, runtime analysis and authorized engineering review.">
 <meta property="og:type" content="website">
@@ -30,7 +29,10 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,9 +56,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/">Research</a>
 <a href="/methods/">Methods</a>
@@ -65,14 +66,13 @@
 <a href="/security/">Security</a>
 <a href="/contact/" aria-current="page">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / Contact</p>
-<h1>Write to me about the work.</h1>
-<p class="lede">Questions about a measurement, whether something reproduces, how a model behaves numerically, compiler lowering, SwiftMIL graph emission, or the methods behind an authorized system review are all welcome.</p>
+<h1>Write to me about the work</h1>
+<p class="lede">You can ask me about a measurement, whether something reproduces, how a model behaves numerically, compiler lowering, SwiftMIL graph emission or the methods behind an authorized system review.</p>
 </div>
 </header>
 <div class="wrap article-layout">
@@ -89,7 +89,7 @@
 <article class="article">
 <h2 id="email">Email</h2>
 <p><a href="mailto:research@macbrainslabs.org" class="email-link">research@macbrainslabs.org</a></p>
-<p>Use this address for technical questions, questions about my methods, requests to verify something, or follow-ups on the published measurement summaries.</p>
+<p>It’s also the address for requests to verify something and follow-ups on the published measurement summaries.</p>
 <div class="proof"><span class="label">Public record</span><dl>
 <dt>Name</dt><dd>MacBrains Labs</dd>
 <dt>Website</dt><dd>macbrainslabs.org</dd>
@@ -102,43 +102,22 @@
 </dl></div>
 
 <h2 id="scope">Scope and independence</h2>
-<p>MacBrains Labs is my independent research name, and I use it for hands-on engineering work. I don’t present it as a separately incorporated company, a university department, an Apple partner or a licensed laboratory. The public technical results describe experiments I ran on systems I own and on authorized software artifacts. They aren’t an endorsement or certification by Apple or by model developers.</p>
-<p>I look into graph construction and inference backends, MLComputePlan placement, native Apple Silicon measurement, model quantization, reproducible benchmark methods and runtime reliability. I also work on authorized defensive assessment of software under my control.</p>
+<p>MacBrains Labs is the name I use for my independent research and hands-on engineering work. I don’t present it as a separately incorporated company, a university department, an Apple partner or a licensed laboratory. The public technical results describe experiments I ran on systems I own and on authorized software artifacts, and they aren’t an endorsement or certification by Apple or by model developers.</p>
+<div class="callout"><span class="label">Security and testing limits</span><p>Publishing this site doesn’t authorize testing of third-party systems. Any defensive security work or vulnerability analysis needs the system owner’s authorization and stays within it.</p></div>
+<p>I work on graph construction and inference backends, MLComputePlan placement, native Apple Silicon measurement, model quantization, reproducible benchmark methods and runtime reliability, along with authorized defensive assessment of software under my control.</p>
 
 <h2 id="evidence">Asking about a result</h2>
-<p>If you write to me about a result, please name the model, graph or function, the claimed measurement, your reproduction environment and any observation that doesn’t match. The public site summarizes selected records. Not every underlying source artifact or model file can be publicly distributed.</p>
-<div class="callout"><span class="label">Security and testing limits</span><p>Publishing this site doesn’t authorize testing of third-party systems. Any defensive security work or vulnerability analysis needs authorization from the system owner, and it stays within that authorization.</p></div>
+<p>If you’re asking about a result, please name the model, graph or function, the claimed measurement, your reproduction environment and anything that doesn’t match. The site summarizes selected records, and not every source artifact or model file behind them can be publicly distributed.</p>
 
 <h2 id="location">Where I work</h2>
-<p>Maine, United States. I do the research on Apple Silicon development hardware and the authorized compute infrastructure connected to it. I can give physical and legal contact details to appropriate, verified counterparties through private channels when that’s required. They aren’t listed on the public website.</p>
+<p>Maine, United States. I do the research on Apple Silicon development hardware and the authorized compute infrastructure connected to it. My physical and legal contact details aren’t listed on the public website, but I can give them to appropriate, verified counterparties through private channels when that’s required.</p>
 </article>
 </div>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>My independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. I’m not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Email me</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Questions about model execution, numerical parity, hardware behavior, or reproducing one of my tests.</p>
-</div>
-<div>
-<span class="label">Pages</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

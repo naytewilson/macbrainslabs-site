@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>LFM: a passing graph and failing diagnostic taps · MacBrains Labs</title>
 <meta name="description" content="LFM native Swift CPU/ANE parity: 743/743 placement in the sealed S2 production graph, relative L2 gates, and a divergent 46-output diagnostic build.">
 <meta property="og:type" content="website">
@@ -30,7 +29,10 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -61,7 +63,7 @@
     {
       "@type": "TechArticle",
       "@id": "https://macbrainslabs.org/notes/lfm-parity/#article",
-      "headline": "Production passed. Debug diverged.",
+      "headline": "LFM passes in production and fails in a debug build",
       "alternativeHeadline": "LFM: a passing graph and failing diagnostic taps",
       "description": "LFM native Swift CPU/ANE parity: 743/743 placement in the sealed S2 production graph, relative L2 gates, and a divergent 46-output diagnostic build.",
       "url": "https://macbrainslabs.org/notes/lfm-parity/",
@@ -99,9 +101,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/">Research</a>
 <a href="/methods/">Methods</a>
@@ -110,14 +111,13 @@
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / <a href="/notes/">Notes</a> / N/002</p>
-<h1>Production passed. Debug diverged.</h1>
-<p class="lede">Measuring a graph can change the graph. A diagnostic output tap may be a compiler intervention, not a passive sensor.</p>
+<h1>LFM passes in production and fails in a debug build</h1>
+<p class="lede">Adding diagnostic outputs to a graph can change how the compiler builds it. My production LFM build passed its parity gate on the Neural Engine, and a debug build of the same block pair didn’t.</p>
 <dl class="facts">
 <div><dt>Note</dt><dd>N/002</dd></div>
 <div><dt>Artifact</dt><dd>LFM S2</dd></div>
@@ -159,20 +159,20 @@
 <tr><td><code>liv_14_mlp_output</code></td><td class="numeric">0.997936767</td><td class="numeric">0.064227031</td></tr>
 <tr><td><code>gqa_15_head_merge</code></td><td class="numeric">0.098921468</td><td class="numeric">1.342520581</td></tr>
 </tbody></table></div>
-<figure class="figure">
-<div class="figure-head"><p class="figure-title">Fig. 1: ANE relative L2 against the 0.03 gate</p>
-<ul class="legend"><li><span class="swatch swatch-ane" aria-hidden="true"></span>Production output</li><li><span class="swatch swatch-cpu" aria-hidden="true"></span>Diagnostic tap, over the gate</li></ul></div>
+<figure class="fig chart long" style="--gate:42.857%">
+<figcaption>Fig. 1: ANE relative L2 against the 0.03 gate</figcaption>
 <div role="img" aria-label="Relative L2 versus the 0.03 gate: production lfm_h_after_liv 0.0173 and lfm_h_after_gqa 0.0279 are under the gate. Diagnostic liv_14_mlp_output 0.0642 and gqa_15_head_merge 1.3425 are over it.">
-<ul class="gate-chart">
-<li><span class="key">lfm_h_after_liv</span><span class="gate-track"><span class="gate-bar " style="width:24.71%"></span></span><span class="val">0.0173</span></li>
-<li><span class="key">lfm_h_after_gqa</span><span class="gate-track"><span class="gate-bar " style="width:39.80%"></span></span><span class="val">0.0279</span></li>
-<li><span class="key">liv_14_mlp_output</span><span class="gate-track"><span class="gate-bar over" style="width:91.75%"></span></span><span class="val">0.0642</span></li>
-<li><span class="key">gqa_15_head_merge</span><span class="gate-track"><span class="gate-bar off" style="width:100.00%"></span></span><span class="val">1.3425 ▸</span></li>
-</ul>
+<div class="rows gated">
+<div class="row"><span class="lab">lfm_h_after_liv</span><span class="plot"><i class="bar" style="width:24.71%"></i></span><span class="val">0.0173</span></div>
+<div class="row"><span class="lab">lfm_h_after_gqa</span><span class="plot"><i class="bar" style="width:39.80%"></i></span><span class="val">0.0279</span></div>
+<div class="row"><span class="lab">liv_14_mlp_output</span><span class="plot"><i class="bar lit" style="width:91.75%"></i></span><span class="val">0.0642</span></div>
+<div class="row"><span class="lab">gqa_15_head_merge</span><span class="plot"><i class="bar lit" style="width:100.00%"></i></span><span class="val">1.3425 ▸</span></div>
 </div>
-<figcaption>The scale runs from 0 to 0.07. The dashed line marks the 0.03 ANE gate. <code>gqa_15_head_merge</code> (1.3425) runs off the scale. The production and diagnostic rows come from different compiled packages.</figcaption>
+</div>
+<p class="key"><span class="k-bar"><i class="bar"></i>Production output</span><span class="k-bar"><i class="bar lit"></i>Diagnostic tap, over the gate</span></p>
+<p class="cap">The scale runs from 0 to 0.07. The dashed line marks the 0.03 ANE gate. <code>gqa_15_head_merge</code> (1.3425) runs off the scale. The production and diagnostic rows come from different compiled packages.</p>
 </figure>
-<p>It would be wrong to treat that diagnostic result as a failing production model. Extra outputs change the compiled graph, so the diagnostic package is a different program from the production one. I keep the negative diagnostic result, but I tie it to its own model package and compiled identity.</p>
+<p>That doesn’t make the production model a failure. The extra outputs change the compiled graph, so the diagnostic package is a different program from the production one. I keep the negative diagnostic result, tied to its own model package and compiled identity.</p>
 
 <h2 id="measurement">How the native runner checks parity</h2>
 <p>The runner reads the binary FP16 fixture directly. It rebuilds the logical tensor order from <code>MLMultiArray</code> strides, normalizes the documented output layout permutations, and checks for NaN and Inf before it computes max absolute error, mean absolute error, cosine similarity and relative L2.</p>
@@ -191,36 +191,15 @@ these are DIFFERENT compiled artifacts</code></pre>
 
 <h2 id="integrity">What the receipt pins down</h2>
 <p>The receipt pins SHA-256 identities for the source, the runner, the fixture tree, the emitted model package, the compiled graph and the report. The sealed production <code>model.mlmodel</code> SHA-256 is <code>3935a7b804d4a9a852faa7fe2ce0457cc2e23789547d22fd3cbe840efe5fd429</code>.</p>
-<div class="callout"><span class="label">What I take from this</span><p>Numerical parity isn’t a claim about every intermediate value. Compare the exact outputs of the exact compiled program you plan to run. Use debug taps to find where divergence starts, not to reclassify another artifact.</p></div>
-<p class="table-caption">Source receipt: ane-re/docs/receipts/LFM_S2_NATIVE_PARITY_2026-07-18.md. The referenced source artifacts aren’t public downloads.</p>
+<p>What I took from this is to compare the exact outputs of the exact compiled program I plan to run. Debug taps are for finding where divergence starts, not for reclassifying another artifact. And numerical parity isn’t a claim about every intermediate value.</p>
+<p class="table-caption cap">Source receipt: ane-re/docs/receipts/LFM_S2_NATIVE_PARITY_2026-07-18.md. The referenced source artifacts aren’t public downloads.</p>
 </article>
 </div>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>My independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. I’m not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Email me</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Questions about model execution, numerical parity, hardware behavior, or reproducing one of my tests.</p>
-</div>
-<div>
-<span class="label">Pages</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

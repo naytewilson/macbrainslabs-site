@@ -80,7 +80,7 @@ async function audit(){
   '/favicon.ico','/apple-touch-icon.png','/assets/brand-mark-96.png',
   '/assets/icon-16.png','/assets/icon-32.png','/assets/icon-48.png',
   '/assets/icon-192.png','/assets/icon-512.png','/assets/social-card.png',
-  '/home.css','/styles.css','/home.js','/experience.css','/explore.js',
+  '/home.css','/styles.css','/field.js','/site.js','/home.js','/assets/notch-mark.svg','/experience.css','/explore.js',
   '/assets/notch-v13-mobile.mp4','/assets/notch-loop-mobile.mp4','/assets/notch-img-mobile.mp4',
   '/assets/notch-mobile-manifest.json'
  ];
@@ -105,7 +105,7 @@ async function audit(){
   await exact(imagePath);
  }
  const guide=(await get('/start/')).toString('utf8');
- assert.ok(guide.includes('class="guide-grid"')&&guide.includes('What actually ran?'),'start guide incomplete');
+ assert.ok(guide.includes('class="wrap guide"')&&guide.includes('What actually ran'),'start guide incomplete');
  const explorer=(await get('/research/explore/')).toString('utf8');
  assert.ok(explorer.includes('id="evidence-controls"')&&explorer.includes('id="evidence-list"'),'search explorer incomplete');
  console.log('PROVEN deployed HTML, open-graph previews, icon set, mobile encodes and manifest match public release');

@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>Page not found · MacBrains Labs</title>
 <meta name="description" content="This address is not part of the MacBrains Labs research site.">
 <meta name="robots" content="noindex">
@@ -16,13 +15,15 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/">Research</a>
 <a href="/methods/">Methods</a>
@@ -31,50 +32,29 @@
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / Not found</p>
-<h1>That page isn’t here.</h1>
-<p class="lede">There’s no page at this address. The research record, the methods, the notes and the evidence bundle are listed below.</p>
+<h1>That page isn’t here</h1>
+<p class="lede">Notch looked. There’s no page at this address, but these are the main parts of the site.</p>
 </div>
 </header>
-<section class="wrap" style="padding-block:2.5rem 5rem" aria-label="Site index">
+<section class="wrap lost" aria-label="Site index">
 <ul class="notes">
 <li><a href="/research/"><span class="id"></span><div><h2>Research record</h2><p>Selected results, with the artifacts behind them, how each was observed and their limits.</p></div><span class="tags">Placement, throughput, parity</span></a></li>
-<li><a href="/methods/"><span class="id"></span><div><h2>Methodology</h2><p>I test placement, numerical parity and throughput as separate claims.</p></div><span class="tags">MLComputePlan, parity</span></a></li>
-<li><a href="/notes/"><span class="id"></span><div><h2>Notes</h2><p>Notes tied to their sources, including negative results and retractions.</p></div><span class="tags">N/001 to N/005</span></a></li>
+<li><a href="/methods/"><span class="id"></span><div><h2>Methodology</h2><p>How I test placement, numerical parity and throughput as separate claims.</p></div><span class="tags">MLComputePlan, parity</span></a></li>
+<li><a href="/notes/"><span class="id"></span><div><h2>Notes</h2><p>Notes tied to their sources, including negative results and retractions.</p></div><span class="tags">N/001 to N/006</span></a></li>
 <li><a href="/evidence/qwen-placement/"><span class="id">E/001</span><div><h2>Placement evidence bundle</h2><p>The MLComputePlan tools and the recorded output behind the Qwen2.5 placement count.</p></div><span class="tags">Qwen2.5, evidence</span></a></li>
 </ul>
+<div class="notch-frame is-fallback"><img class="notch-still" src="/assets/notch-standing.webp" width="1350" height="1890" alt="Notch, the lab dog, drawn in short dashes." decoding="async"></div>
 </section>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>My independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. I’m not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Email me</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Questions about model execution, numerical parity, hardware behavior, or reproducing one of my tests.</p>
-</div>
-<div>
-<span class="label">Pages</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

@@ -17,24 +17,11 @@ export function contrastRatio(fg, bg) {
 // backgrounds; 4.5:1 is the WCAG 2.2 AA minimum for normal text. This does not
 // certify all possible overlays or states, which are checked separately in-browser.
 const pairs=[
-  ['home primary', 'home.css', '#efede5', '#0d0f0f'],
-  ['home secondary', 'home.css', '#b7bdb2', '#0d0f0f'],
-  ['home quiet note', 'home.css', '#9da696', '#0d0f0f'],
-  ['home orange accent', 'home.css', '#ff633a', '#0d0f0f'],
-  ['home method panel', 'home.css', '#b7bdb2', '#151a18'],
-  ['research folio copy', 'home.css', '#4a5246', '#f4f5f4'],
-  ['research folio topic', 'home.css', '#a9371b', '#f4f5f4'],
-  ['research boundary copy', 'home.css', '#4a5246', '#eaebe5'],
-  ['research paper copy', 'home.css', '#4a5246', '#e4e5df'],
-  ['inner page light primary', 'styles.css', '#16191b', '#f3f4f1'],
-  ['inner page light secondary', 'styles.css', '#3d4347', '#f3f4f1'],
-  ['inner page light subdued', 'styles.css', '#565c60', '#f3f4f1'],
-  ['inner page light secondary on surface', 'styles.css', '#3d4347', '#e9ebe6'],
-  ['inner page light signal', 'styles.css', '#a9371b', '#f3f4f1'],
-  ['inner page dark subdued', 'styles.css', '#9da696', '#0d0f0f'],
-  ['inner page dark secondary', 'styles.css', '#b7bdb2', '#0d0f0f'],
-  ['inner page dark secondary on surface', 'styles.css', '#b7bdb2', '#151a18'],
-  ['inner page dark highlight', 'styles.css', '#ff8a5c', '#0d0f0f']
+  ['text on the ground', 'styles.css', '#f0f2ee', '#0d0f0f'],
+  ['secondary text on the ground', 'styles.css', '#aab1ad', '#0d0f0f'],
+  ['text on a code block', 'styles.css', '#f0f2ee', '#141716'],
+  ['text on a selected row', 'styles.css', '#f0f2ee', '#191d1c'],
+  ['secondary text on a hovered row', 'styles.css', '#aab1ad', '#141716']
 ];
 
 export function assertReviewedTextContrast(root) {

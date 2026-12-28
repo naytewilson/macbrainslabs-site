@@ -1,4 +1,4 @@
-// Zero-dependency PNG sanity checks for the approved MacBrains Labs brand mark.
+// Zero-dependency PNG sanity checks for the MacBrains Labs mark: Notch as whole light pixels with a red eye, on black.
 // The earlier icon was a one-sided crop with cream-colored empty space, despite
 // having valid PNG dimensions. Check the visible glyph bounds, not dimensions alone.
 import assert from 'node:assert/strict';
@@ -65,41 +65,37 @@ function rgba(img, x, y) {
 
 function glyphBounds(img) {
   let left = img.width, top = img.height, right = -1, bottom = -1, count = 0;
-  let orange = false, white = false;
+  let red = false, light = false;
   for (let y = 0; y < img.height; y++) {
     for (let x = 0; x < img.width; x++) {
       const [r, g, b, a] = rgba(img, x, y);
-      if (a < 200) continue;
-      if (r > 150 && g > 150 && b > 150) white = true;
-      if (r > 170 && r > g + 50 && r > b + 70) orange = true;
-      if (r < 150 && g < 150 && b < 150) continue;
+      if (a < 200 || (r < 60 && g < 60 && b < 60)) continue;
+      if (r > 200 && g > 200 && b > 200) light = true;
+      if (r > 170 && r > g + 50 && r > b + 70) red = true;
       left = Math.min(left, x); right = Math.max(right, x);
       top = Math.min(top, y); bottom = Math.max(bottom, y); count++;
     }
   }
-  assert.ok(orange && white && count > img.width * img.height / 100, 'white MB and orange slash must remain visible');
+  assert.ok(red && light && count > img.width * img.height / 100, 'the light pixels and the red eye must remain visible');
   assert.ok(right > left && bottom > top, 'glyph bounds unavailable');
   return { left, right, top, bottom };
 }
 
 export function assertCenteredBrandIcons(root) {
   const svg = fs.readFileSync(path.join(root, 'favicon.svg'), 'utf8');
-  assert.match(svg, /viewBox="0 0 512 512"/);
-  assert.ok(svg.includes('#F3F1EA') && svg.includes('#FF4A27'), 'approved brand pigments missing');
-  for (const [name, size] of [['apple-touch-icon.png', 180], ['assets/brand-mark-96.png', 96]]) {
+  assert.match(svg, /viewBox="0 0 60 60"/);
+  assert.ok(svg.includes('#f0f2ee') && svg.includes('#ff4a2a'), 'brand pigments missing');
+  for (const [name, size, min, max] of [['apple-touch-icon.png', 180, 0.6, 0.8], ['assets/brand-mark-96.png', 96, 0.8, 1]]) {
     const img = readRGBA(path.join(root, name));
     assert.equal(img.width, size, name + ' width');
     assert.equal(img.height, size, name + ' height');
     const corner = rgba(img, 0, 0);
-    if (size === 180) {
-      assert.deepEqual(corner, [11, 11, 11, 255], 'iOS icon must be full-bleed black (no cream margin)');
-    } else {
-      assert.equal(corner[3], 0, 'browser icon must have a properly centered rounded box');
-    }
+    if (size === 180) assert.deepEqual(corner, [13, 15, 15, 255], 'iOS icon must be full-bleed black');
+    else assert.equal(corner[3], 0, 'header mark must have a transparent background');
     const { left, right, top, bottom } = glyphBounds(img);
     assert.ok(Math.abs(left - (size - 1 - right)) <= 3, name + ' glyph is horizontally off-center');
     assert.ok(Math.abs(top - (size - 1 - bottom)) <= 3, name + ' glyph is vertically off-center');
     const widthFraction = (right - left + 1) / size;
-    assert.ok(widthFraction > 0.6 && widthFraction < 0.8, name + ' glyph should have balanced margins');
+    assert.ok(widthFraction > min && widthFraction < max, name + ' glyph should have balanced margins: ' + widthFraction.toFixed(2));
   }
 }

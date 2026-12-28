@@ -1724,9 +1724,8 @@ export function renderFeedPage(data) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>Publications and verified release archive · MacBrains Labs</title>
 <meta name="description" content="Published archive releases of MacBrains Labs research records, each re-checked at rebuild time: SHA-256 provenance at the pinned commit and DOI registration from Zenodo.">
 <meta property="og:type" content="website">
@@ -1751,7 +1750,10 @@ export function renderFeedPage(data) {
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1775,9 +1777,8 @@ export function renderFeedPage(data) {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/">Research</a>
 <a href="/methods/">Methods</a>
@@ -1786,14 +1787,13 @@ export function renderFeedPage(data) {
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / Publications</p>
-<h1>Publications.</h1>
-<p class="lede">The archive release feed for the public research record. Every entry is a published GitHub release tag whose provenance chain was re-derived from upstream at rebuild time — not a new result, not a promotion, not a claim of peer review.</p>
+<h1>Publications</h1>
+<p class="lede">These are the archived releases of my public research record. Each one is a published GitHub release tag, and its provenance was checked again from the source when this page was last rebuilt. Being listed here doesn’t make something a new result or mean it was peer reviewed.</p>
 <dl class="facts">
 <div><dt>Record repository</dt><dd>${attrsLink(`https://github.com/${RELEASES_REPO}`, RELEASES_REPO)}</dd></div>
 <div><dt>Last rebuilt</dt><dd><time datetime="${esc(generated)}">${esc(humanDate(generated))}</time></dd></div>
@@ -1803,21 +1803,20 @@ export function renderFeedPage(data) {
 </div>
 </header>
 
-<section class="section wrap" style="padding-block:2.25rem 1.5rem;border-top:0" aria-labelledby="qualify-h">
+<section class="section wrap" aria-labelledby="qualify-h">
 <div class="section-head">
-<span class="label">How a record qualifies</span>
 <div>
-<h2 id="qualify-h">${checkCount} checks stand between upstream and this page.</h2>
-<p>This feed does not transcribe release text. It renders only structured fields that survived validation, and anything that could not be re-checked is surfaced as a degraded state, never silently smoothed. Draft and prerelease releases cannot enter.</p>
+<h2 id="qualify-h">How a record gets on this page</h2>
+<p>A release has to pass ${checkCount.toLowerCase()} checks to be listed. The page only shows structured fields that passed validation, not the release text. Anything that couldn’t be checked again is marked as degraded. Draft and prerelease releases can’t get in.</p>
 </div>
 </div>
 <ol class="principles">
-<li><span class="n">01</span><div><h3>Published tag only</h3><p>Records enter as published GitHub release tags <code>vX.Y.Z</code>${hasAne || hasDiag || hasPkg ? ' or <code>ane-record-</code> plus 24 hex digits' : ''} of the archive repository. Draft and prerelease releases are structurally excluded.</p></div></li>
+<li><span class="n">01</span><div><h3>Published tag only</h3><p>Records enter as published GitHub release tags <code>vX.Y.Z</code>${hasAne || hasDiag || hasPkg ? ' or <code>ane-record-</code> plus 24 hex digits' : ''} of the archive repository. Drafts and prereleases don’t.</p></div></li>
 <li><span class="n">02</span><div><h3>Manifest at the tag</h3><p>Each release must carry <code>manifest.json</code> (schema 1.0) with source document fingerprints, explicit evidence limits and a DOI binding. A missing field stops the whole rebuild before anything is published.</p></div></li>
 <li><span class="n">03</span><div><h3>Bytes re-checked</h3><p>Release assets are downloaded at rebuild and hashed. Digests must equal those the release API registers, and <code>SHA256SUMS</code> must be internally consistent and agree.</p></div></li>
-<li><span class="n">04</span><div><h3>Provenance re-derived</h3><p>Every listed source document is fetched from the pinned site commit and its SHA-256 must equal the manifest fingerprint. A mismatch marks the record degraded, it is never deleted quietly.</p></div></li>
-<li><span class="n">05</span><div><h3>Registration cross-checked</h3><p>The manifest DOIs must point at a Zenodo record whose version DOI, concept DOI, title, publication date, creator ORCID and license match the manifest. Disagreement is shown, never averaged away.</p></div></li>
-<li><span class="n">06</span><div><h3>Last-known-good</h3><p>This feed publishes only independently verified records. If upstream is unreachable, rate-limited, if a previously verified record re-derives degraded (even over changed upstream data), if a new record is not fully verified, or if a record is removed, the whole update is held: this page keeps its previous snapshot and the failure stays visible in the repository's public workflow history.</p></div></li>${hasAne ? `
+<li><span class="n">04</span><div><h3>Provenance re-derived</h3><p>Every listed source document is fetched from the pinned site commit and its SHA-256 must equal the manifest fingerprint. A mismatch marks the record as degraded, and the record stays listed.</p></div></li>
+<li><span class="n">05</span><div><h3>Registration cross-checked</h3><p>The manifest DOIs must point at a Zenodo record whose version DOI, concept DOI, title, publication date, creator ORCID and license match the manifest. Any disagreement is shown.</p></div></li>
+<li><span class="n">06</span><div><h3>Last known good</h3><p>This feed publishes only independently verified records. If upstream is unreachable, rate-limited, if a previously verified record re-derives degraded (even over changed upstream data), if a new record is not fully verified, or if a record is removed, the whole update is held: this page keeps its previous snapshot and the failure stays visible in the repository's public workflow history.</p></div></li>${hasAne ? `
 <li><span class="n">07</span><div><h3>Reviewed research records</h3><p>An <code>ane-record-</code> release must carry exactly four assets whose re-downloaded bytes equal their registered digests. At the tag, its canonical review package must hash to its records index entry and list those digests, and the final reviewer's verdict for that hash must be INCLUDE. Zenodo must hold one version under the all-versions DOI bound to the tag, with matching ORCID, license and version; a version not minted yet holds the update. Same-chip reruns are labelled as repeatability, never as cross-device replication.</p></div></li>` : ''}${hasDiag ? `
 <li><span class="n">${hasAne ? '08' : '07'}</span><div><h3>Diagnostic research records</h3><p>A diagnostic <code>ane-record-</code> release must carry exactly six assets (the reviewed bundle, its attestation, the execution log, the deletion disclosure, a preview and <code>SHA256SUMS</code>) whose re-downloaded bytes equal their registered digests. At the tag, the attestation must hash to its records index entry, bind those digests to the reviewed package hash, and carry the final reviewer's INCLUDE plus an evidence and a skeptical INCLUDE review. Executions are recounted from the released log, and Zenodo must hold one version bound to the tag. Same-chip scope is labelled as repeatability, never as cross-device replication.</p></div></li>` : ''}${hasPkg ? `
 <li><span class="n">${String(7 + Number(hasAne) + Number(hasDiag)).padStart(2, '0')}</span><div><h3>Package research records</h3><p>A package <code>ane-record-</code> release must carry exactly five assets (the attestation, a preview, the reviewed record, the reviewed package archive and <code>SHA256SUMS</code>) whose re-downloaded bytes equal their registered digests. At the tag, the attestation must hash to its records index entry and bind those digests, the package file list and the reviewed record to the reviewed package hash, with the final reviewer's INCLUDE. Counted runs are recounted for each clean-room arm from its device-wide execution log at the tag, and Zenodo must hold one version bound to the tag. Same-chip scope is labelled as repeatability, never as cross-device replication.</p></div></li>` : ''}
@@ -1827,9 +1826,8 @@ export function renderFeedPage(data) {
 <section class="section" id="records" aria-labelledby="records-h" data-generated="${esc(generated)}" data-state="${esc(data.upstream_status)}">
 <div class="wrap">
 <div class="section-head">
-<span class="label">Current records</span>
-<div><h2 id="records-h">Published archive releases.</h2>
-<p>Newest first. The pill reflects the latest successful rebuild; expand each record's guards to see exactly what was and was not re-checked. Feeds are regenerated only from validated upstream data and are refreshed from a scheduled workflow whenever the records change.</p></div>
+<div><h2 id="records-h">Published records</h2>
+<p>Newest first. The status is from the latest successful rebuild, and each record’s guards list what was and wasn’t checked again. A scheduled workflow rebuilds this from validated upstream data whenever the records change.</p></div>
 </div>
 ${records}
 </div>
@@ -1838,39 +1836,17 @@ ${records}
 <section class="section" aria-labelledby="limits-h">
 <div class="wrap">
 <div class="section-head">
-<span class="label">Scope and limits</span>
-<div><h2 id="limits-h">What this feed can and cannot claim.</h2>
-<p>An archived DOI is registration, not peer review. These records republish already-public summaries; the feed itself makes no experimental claims and contains no drafts or locally-unverified data.</p></div>
+<div><h2 id="limits-h">Limits</h2>
+<p>A DOI means a record is registered and archived, not peer reviewed. These records republish summaries that were already public. The feed makes no experimental claims of its own and has no drafts or locally unverified data in it.</p></div>
 </div>
-<p>Numeric results referenced by the records live on this site's own pages with their source receipts — see ${attrsLink(`${BASE}/research/`, 'the research record')} and ${attrsLink(`${BASE}/notes/`, 'the notes')}. The archiving repository ${attrsLink(`https://github.com/${RELEASES_REPO}`, 'macbrainslabs/ane-research-records')} carries its own integrity documentation. Correspondence is welcome at ${mailLink()}.</p>
+<p>Numeric results referenced by the records are on this site’s own pages with their source receipts, in ${attrsLink(`${BASE}/research/`, 'the research record')} and ${attrsLink(`${BASE}/notes/`, 'the notes')}. The archiving repository ${attrsLink(`https://github.com/${RELEASES_REPO}`, 'macbrainslabs/ane-research-records')} has its own integrity documentation. If something looks off, write to me at ${mailLink()}.</p>
 </div>
 </section>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>Independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. Not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Correspondence</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Model execution, numerical parity, hardware behavior, reproducible tests.</p>
-</div>
-<div>
-<span class="label">Index</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

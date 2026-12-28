@@ -141,9 +141,8 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>${esc(title)} · MacBrains Labs</title>
 <meta name="description" content="${esc(description)}">
 <meta property="og:type" content="website">
@@ -168,16 +167,18 @@ const html = `<!DOCTYPE html>
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2)}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/" aria-current="page">Research</a>
 <a href="/methods/">Methods</a>
@@ -186,14 +187,13 @@ ${JSON.stringify(ld, null, 2)}
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head" data-tag="${tag}" data-record-kind="package">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / <a href="/research/">Research record</a> / Record ${esc(a.version)}</p>
 <h1>${esc(a.title)}</h1>
-<p class="lede">A package research record: the reviewed package, republished byte for byte. ${esc(scopeLabel)}. ${esc(COPY.lede)}</p>
+<p class="lede">This is the reviewed package for one research record, republished byte for byte. ${esc(scopeLabel)}. ${esc(COPY.lede)}</p>
 <dl class="facts">
 <div><dt>Version</dt><dd>${esc(a.version)} · released <time datetime="${released}">${human(released)}</time></dd></div>
 <div><dt>Runs</dt><dd>${counted} counted runs, ${pass} pass, ${counted - pass} fail</dd></div>
@@ -227,7 +227,7 @@ ${JSON.stringify(ld, null, 2)}
 <tbody>
 ${runRows}
 </tbody></table></div>
-<p class="table-caption">Recounted from each arm's execution log, republished exactly as reviewed.</p>
+<p class="table-caption cap">Recounted from each arm's execution log, republished exactly as reviewed.</p>
 
 <h2 id="notes"><span class="sec">03</span>Notes at publication</h2>
 <p>${COPY.notesIntro ?? 'These notes correct labels in the reviewed files without changing them; any change to those bytes would break the reviewed hash.'}</p>
@@ -255,35 +255,14 @@ ${disclosures}
 <tbody>
 ${fileRows}
 </tbody></table></div>
-<p class="table-caption">${code('package/')} ${a.package.filesRepublished === undefined ? `holds all ${a.package.fileCount} files byte for byte.` : `holds ${code('FILES.sha256')} and ${a.package.filesRepublished} of the ${a.package.filesListed} files it lists, byte for byte; the other ${a.package.filesListed - a.package.filesRepublished} sit inside ${code('.git')} directories, which a git repository cannot hold, and are in the release archive only.`} The <a href="${REPO}/releases/tag/${tag}">GitHub release ${esc(tag)}</a> also carries the whole package as ${code(tar.name)} (${tar.bytes.toLocaleString('en-US')} bytes, ${code(tar.sha256)}) with <code>SHA256SUMS</code>; <code>scripts/verify.mjs</code> in the <a href="${REPO}">record repository</a> re-checks every hash and count.</p>
+<p class="table-caption cap">${code('package/')} ${a.package.filesRepublished === undefined ? `holds all ${a.package.fileCount} files byte for byte.` : `holds ${code('FILES.sha256')} and ${a.package.filesRepublished} of the ${a.package.filesListed} files it lists, byte for byte; the other ${a.package.filesListed - a.package.filesRepublished} sit inside ${code('.git')} directories, which a git repository cannot hold, and are in the release archive only.`} The <a href="${REPO}/releases/tag/${tag}">GitHub release ${esc(tag)}</a> also carries the whole package as ${code(tar.name)} (${tar.bytes.toLocaleString('en-US')} bytes, ${code(tar.sha256)}) with <code>SHA256SUMS</code>; <code>scripts/verify.mjs</code> in the <a href="${REPO}">record repository</a> re-checks every hash and count.</p>
 </article>
 </div>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>Independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. Not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Correspondence</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Model execution, numerical parity, hardware behavior, reproducible tests.</p>
-</div>
-<div>
-<span class="label">Index</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

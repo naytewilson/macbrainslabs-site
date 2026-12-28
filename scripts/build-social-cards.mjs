@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {socialPathForRoute} from './social-path.mjs';
+import {mark,markSize} from './build-brand-icons.mjs';
 const require=createRequire(import.meta.url);
 let sharp;
 try {sharp=require('sharp');}
@@ -13,14 +14,15 @@ const root=path.resolve(import.meta.dirname,'..');
 const verify=process.argv.includes('--check');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 const unesc=s=>String(s).replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-const brandInside=fs.readFileSync(path.join(root,'favicon.svg'),'utf8').replace(/^.*?<svg[^>]*>/s,'').replace(/<\/svg>\s*$/s,'');
+// Archivo's outlines, so the cards come out identical on any machine, fonts installed or not.
+const font=JSON.parse(fs.readFileSync(path.join(root,'scripts/card-font.json'),'utf8'));
 function allHtml(dir){
  const out=[];
  for(const e of fs.readdirSync(dir,{withFileTypes:true})){
   if(e.name.startsWith('.')||['tests','node_modules','assets','docs'].includes(e.name))continue;
   const f=path.join(dir,e.name);
   if(e.isDirectory())out.push(...allHtml(f));
-  else if(e.name==='index.html'&&f!==path.join(root,'index.html'))out.push(f);
+  else if(e.name==='index.html')out.push(f);
  }
  return out;
 }
@@ -36,59 +38,62 @@ function setMeta(html,key,attr,value){
  const b=html.indexOf('">',a+pre.length);assert.ok(b>a,'unclosed '+key);
  return html.slice(0,a+pre.length)+esc(value)+html.slice(b);
 }
-function width(s,size){
- let n=0;
- for(const ch of s)n+=size*(/[ilI1.,:;]/.test(ch)?.26:/[mwMW%]/.test(ch)?.8:/[A-Z]/.test(ch)?.62:/\s/.test(ch)?.30:.52);
- return n;
+function width(s,size,face='hand'){
+ const f=font[face];let n=0;
+ for(const ch of s){assert.ok(f.glyphs[ch],'no card outline for '+JSON.stringify(ch)+': rebuild scripts/card-font.json');n+=f.glyphs[ch][0];}
+ return n*size/f.upm;
 }
-function lineLayout(text){
- let size=text.length<46?66:text.length<74?55:text.length<105?46:39,lines=[];
+function text(s,x,y,size,fill,face='hand'){
+ const f=font[face],k=size/f.upm;let at=0,out='';
+ for(const ch of s){const [adv,d]=f.glyphs[ch];if(d)out+='<path transform="translate('+at+')" d="'+d+'"/>';at+=adv;}
+ return '<g fill="'+fill+'" transform="translate('+x+' '+y.toFixed(1)+') scale('+k.toFixed(5)+' '+(-k).toFixed(5)+')">'+out+'</g>';
+}
+function lineLayout(title){
+ let size=64,lines=[];
  const layout=()=>{
   lines=[];
-  for(const word of text.split(/\s+/)){
+  for(const word of title.split(/\s+/)){
    const prior=lines.at(-1)||'',next=prior?prior+' '+word:word;
-   if(width(next,size)>680&&prior)lines.push(word);
-   else if(lines.length)lines[lines.length-1]=next;
-   else lines.push(next);
+   if(!prior||width(next,size)>600&&prior)lines.push(word);
+   else lines[lines.length-1]=next;
   }
  };
  layout();
- while(lines.length>5&&size>29){size-=3;layout();}
- assert.ok(lines.length<=5,'unrenderable social title '+text);
+ while((lines.length*size>300||lines.some(l=>width(l,size)>600))&&size>26){size-=2;layout();}
+ assert.ok(lines.length<=8,'unrenderable social title '+title);
  return {size,lines};
 }
-function label(route){
- if(route.startsWith('/notes/')&&route!=='/notes/')return 'Research note';
- if(route.startsWith('/research/records/'))return 'Published research record';
- if(route.startsWith('/research/explore/'))return 'Evidence explorer';
- if(route.startsWith('/evidence/'))return 'Placement evidence';
- if(route.startsWith('/security/')&&route!=='/security/')return 'Security advisory';
- if(route==='/start/')return 'One-minute guide';
- if(route==='/methods/')return 'How I check results';
- if(route==='/research/')return 'Research record';
- if(route==='/publications/')return 'Publications';
- return 'Independent research';
+const SILK='#f0f2ee',QUIET='#aab1ad',W=1200,H=630;
+// The same light as on the pages, held at one moment, going round Notch. Notch stands in the middle of
+// the right 38.2%, on the line 38.2% down.
+await import('../field.js');
+const DOG={x:Math.round(W*.809),y:Math.round(H*.382),k:10};
+function light(quiet){
+ const out=[];let d='';
+ const n=v=>(Math.round(v*10)/10).toString();
+ const ctx={beginPath(){d='';},moveTo(x,y){d+='M'+n(x)+' '+n(y);},lineTo(x,y){d+='L'+n(x)+' '+n(y);},
+  stroke(){if(d)out.push('<path stroke="'+this.strokeStyle.replace(/\s/g,'')+'" d="'+d+'"/>');}};
+ const half=[markSize[0]*DOG.k/2+16,markSize[1]*DOG.k/2+16];
+ globalThis.NotchLight.drawField(ctx,{t:3.4,w:W,h:H,pitch:23,cx:DOG.x,cy:DOG.y,scroll:0,pointer:{x:0,y:0,on:0},taps:[],quiet,rise:false,fall:false,
+  shade:(x,y)=>Math.abs(x-DOG.x)<half[0]&&Math.abs(y-DOG.y)<half[1]?1:0});
+ return '<g fill="none" stroke-linecap="round" stroke-width="'+n(ctx.lineWidth)+'">'+out.join('')+'</g>';
 }
-function cardSVG(route,title){
+function cardSVG(title){
  const {size,lines}=lineLayout(title);
- const titleLines=lines.map((x,i)=>'<text x="64" y="'+(248+i*size*1.16).toFixed(1)+'" font-family="Arial,Helvetica,sans-serif" font-size="'+size+'" font-weight="500" letter-spacing="-1.4" fill="#efede5">'+esc(x)+'</text>').join('');
- const last=248+(lines.length-1)*size*1.16;
+ const top=Math.round(H*.618-lines.length*size*1.06/2-20);
+ const by='Nayte Wilson, independent Apple Silicon research';
+ const quiet=[{x:72,y:72,w:width('MacBrains Labs',34),h:34,clear:true},{x:72,y:548,w:1056,h:30,clear:true},
+  ...lines.map((x,i)=>({x:72,y:top+i*size*1.06,w:width(x,size),h:size,clear:true}))];
  return [
  '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">',
- '<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#4c5a4b" opacity=".46"/></pattern></defs>',
- '<rect width="1200" height="630" fill="#0d0f0f"/><rect x="777" y="0" width="423" height="630" fill="#151b16"/>',
- '<rect x="777" y="0" width="423" height="630" fill="url(#dots)"/>',
- '<path d="M64 150H1138 M64 578H1138" stroke="#384139" stroke-width="1.5"/>',
- '<g transform="translate(58 44) scale(.15)">',brandInside,'</g>',
- '<text x="152" y="99" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="650" fill="#efede5">MacBrains<tspan font-weight="400" fill="#b8c3b4"> Labs</tspan></text>',
- '<rect x="64" y="168" width="5" height="5" fill="#ff633a"/>',
- '<text x="80" y="177" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="600" fill="#ff9c7d">',esc(label(route)),'</text>',
- titleLines,
- '<path d="M64 '+Math.min(last+38,565).toFixed(1)+' H170" stroke="#ff633a" stroke-width="4"/>',
- '<rect x="824" y="191" width="316" height="306" fill="#182119" rx="11" stroke="#536352" stroke-width="1.5"/>',
- '<g transform="translate(847 210) scale(.595)">',brandInside,'</g>',
-  '<text x="65" y="612" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#bcc5b9">macbrainslabs.org</text>',
- '<text x="824" y="612" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#cbd5c9">Nayte Wilson · independent research</text>',
+ '<title>',esc(title),'</title>',
+ '<rect width="1200" height="630" fill="#0d0f0f"/>',
+ light(quiet),
+ '<g shape-rendering="crispEdges" transform="translate('+(DOG.x-markSize[0]*DOG.k/2)+' '+(DOG.y-markSize[1]*DOG.k/2)+') scale('+DOG.k+')">',mark,'</g>',
+ text('MacBrains Labs',72,100,34,SILK),
+ ...lines.map((x,i)=>text(x,72,top+size*.8+i*size*1.06,size,SILK)),
+ text('macbrainslabs.org',72,572,24,QUIET,'sans'),
+ text(by,1128-width(by,24,'sans'),572,24,QUIET,'sans'),
  '</svg>'
  ].join('');
 }
@@ -106,10 +111,10 @@ async function run(){
    ['og:image','property',imageURL],
    ['og:image:secure_url','property',imageURL],
    ['twitter:image','name',imageURL],
-   ['og:image:alt','property','MacBrains Labs research: '+title],
-   ['twitter:image:alt','name','MacBrains Labs research: '+title]
+   ['og:image:alt','property',(route==='/'?'':'MacBrains Labs research: ')+title],
+   ['twitter:image:alt','name',(route==='/'?'':'MacBrains Labs research: ')+title]
   ])after=setMeta(after,key,attr,value);
-  const svg=cardSVG(route,title),png=await sharp(Buffer.from(svg)).png({compressionLevel:9}).toBuffer();
+  const svg=cardSVG(title),png=await sharp(Buffer.from(svg)).png({palette:true,colours:256,dither:0,compressionLevel:9}).toBuffer();
   const out=path.join(root,imagePath.slice(1)),source=out.replace(/\.png$/i,'.svg');
   if(verify){
    assert.equal(before,after,rel+' social metadata drift');
@@ -123,7 +128,7 @@ async function run(){
   }
   const info=await sharp(png).metadata();
   assert.equal(info.width,1200);assert.equal(info.height,630);
-  assert.ok(png.length<240000,'social card unexpectedly heavy '+route);
+  assert.ok(png.length<250000,'social card unexpectedly heavy '+route);
   count++;
  }
  console.log(verify?'PASS validated':'GENERATED',count,'page-specific social previews');
