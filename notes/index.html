@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>Notes on the Apple Neural Engine and Core ML · MacBrains Labs</title>
 <meta name="description" content="Source-bound notes on Apple Neural Engine placement, Core ML numerical parity and decode throughput on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -30,7 +29,10 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,9 +56,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/">Research</a>
 <a href="/methods/">Methods</a>
@@ -65,52 +66,30 @@
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / Notes</p>
 <h1>Notes on the Neural Engine</h1>
-<p class="lede">Short, source-bound write-ups of what passed, what diverged and which of my earlier hypotheses failed. Each one names its artifact, how I observed it and the records it rests on.</p>
+<p class="lede">Write-ups of what I tested, including what diverged and which of my earlier hypotheses failed. Each one names its artifact, how I observed it and the records it rests on.</p>
 </div>
 </header>
-<section class="wrap" style="padding-block:2.5rem 5rem" aria-label="All notes">
+<section class="wrap note-list" aria-label="All notes">
 <ul class="notes">
-<li><a href="/notes/qwen-lut4/"><span class="id">N/001</span><div><h2>Which device did the compiler pick?</h2><p>State reads, indexed slices, weight.bin offsets and the non-ANE tail.</p></div><span class="tags">Qwen2.5, MIL, KV state</span></a></li>
-<li><a href="/notes/lfm-parity/"><span class="id">N/002</span><div><h2>Production passed. Debug diverged.</h2><p>LFM block-pair parity, 743/743 assignment and why probes change the experiment.</p></div><span class="tags">LFM, S2, Parity</span></a></li>
-<li><a href="/notes/decode-regimes/"><span class="id">N/003</span><div><h2>I got the ceiling wrong.</h2><p>Batch sweeps, dispatch floors and a hypothesis that measurements overturned.</p></div><span class="tags">A18 Pro, Decode</span></a></li>
-<li><a href="/notes/lfm-chain/"><span class="id">N/004</span><div><h2>The chain missed the gate.</h2><p>LFM2.5-1.2B layer slices meet a strict ANE parity gate. The 16-layer chain and token logits miss it.</p></div><span class="tags">LFM2.5, Parity, Negative</span></a></li>
-<li><a href="/notes/graft-costs/"><span class="id">N/005</span><div><h2>Did either graft pay off?</h2><p>Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, and it has to earn that back.</p></div><span class="tags">Placement, Dispatch, Grafts</span></a></li>
-<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h2>Same program, no Core ML.</h2><p>The same compiled LFM3 program through Core ML and through a direct Neural Engine driver. Identical outputs, and a decode-step gain that grew with context.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
+<li><a href="/notes/qwen-lut4/"><span class="id">N/001</span><div><h2>Where the compiler assigns Qwen2.5</h2><p>State reads, indexed slices, weight.bin offsets and the output tail that isn’t on the ANE.</p></div><span class="tags">Qwen2.5, MIL, KV state</span></a></li>
+<li><a href="/notes/lfm-parity/"><span class="id">N/002</span><div><h2>LFM passes in production and fails in a debug build</h2><p>LFM block-pair parity, 743/743 assignment and why adding probes changes the graph.</p></div><span class="tags">LFM, S2, Parity</span></a></li>
+<li><a href="/notes/decode-regimes/"><span class="id">N/003</span><div><h2>The 57.3 tok/s ceiling was wrong</h2><p>Batch sweeps, the fixed cost of a dispatch and a bandwidth theory the measurements ruled out.</p></div><span class="tags">A18 Pro, Decode</span></a></li>
+<li><a href="/notes/lfm-chain/"><span class="id">N/004</span><div><h2>LFM2.5 fails parity once its layers are chained</h2><p>The LFM2.5-1.2B layer slices meet a strict ANE parity gate, but the 16-layer chain and token logits miss it.</p></div><span class="tags">LFM2.5, Parity, Negative</span></a></li>
+<li><a href="/notes/graft-costs/"><span class="id">N/005</span><div><h2>What two Core ML grafts cost</h2><p>Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, so it has to earn that back through accepted drafts.</p></div><span class="tags">Placement, Dispatch, Grafts</span></a></li>
+<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h2>Running LFM3 without Core ML</h2><p>I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
 </ul>
 </section>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>My independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. I’m not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Email me</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Questions about model execution, numerical parity, hardware behavior, or reproducing one of my tests.</p>
-</div>
-<div>
-<span class="label">Pages</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

@@ -255,7 +255,7 @@ await t('feed page and home block show the package record with its bindings and 
     policy: { qualifies: qualifiesPolicy([rec, legacy]) }, records: [rec, legacy] };
   assert.equal(qualifiesPolicy([rec, legacy]), qualifiesPolicy([{ kind: 'ane-diagnostic' }]));
   const html = renderFeedPage(data);
-  assert.ok(html.includes('Seven checks stand between upstream and this page.'));
+  assert.ok(html.includes('has to pass seven checks to be listed.'));
   assert.ok(html.includes('<span class="n">07</span><div><h3>Package research records</h3>'));
   const art = html.slice(html.indexOf(`data-tag="${fx.tag}"`), html.indexOf('</article>', html.indexOf(`data-tag="${fx.tag}"`)));
   for (const s of [esc(fx.title), esc(SCOPE), ...ARMS.map(a => a.profileHash), 'b8'.repeat(32), rec.record_sha256, rec.files_list_sha256, rec.attestation_sha256,

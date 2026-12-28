@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f3ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
 <title>Decode speed: the bandwidth ceiling I got wrong · MacBrains Labs</title>
 <meta name="description" content="A falsified 57.3 tok/s Neural Engine bandwidth-ceiling hypothesis, and A18 Pro aggregate decode throughput of 45.4 to 125.8 tok/s at B=1 to 8 on probe artifacts whose output quality was not validated.">
 <meta property="og:type" content="website">
@@ -30,7 +29,10 @@
 <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -61,7 +63,7 @@
     {
       "@type": "TechArticle",
       "@id": "https://macbrainslabs.org/notes/decode-regimes/#article",
-      "headline": "I got the ceiling wrong.",
+      "headline": "The 57.3 tok/s ceiling was wrong",
       "alternativeHeadline": "Decode speed: the bandwidth ceiling I got wrong",
       "description": "A falsified 57.3 tok/s Neural Engine bandwidth-ceiling hypothesis, and A18 Pro aggregate decode throughput of 45.4 to 125.8 tok/s at B=1 to 8 on probe artifacts whose output quality was not validated.",
       "url": "https://macbrainslabs.org/notes/decode-regimes/",
@@ -98,9 +100,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead">
-<div class="wrap">
-<a class="wordmark" href="/" aria-label="MacBrains Labs home"><img class="wordmark-icon" src="/assets/brand-mark-96.png" width="42" height="42" alt=""><span class="wordmark-stack"><span class="wordmark-name">MacBrains <span>Labs</span></span><span class="wordmark-desc">Independent Apple Silicon research</span></span></a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
 <nav class="nav" aria-label="Main navigation">
 <a href="/research/">Research</a>
 <a href="/methods/">Methods</a>
@@ -109,14 +110,13 @@
 <a href="/security/">Security</a>
 <a href="/contact/">Contact</a>
 </nav>
-</div>
 </header>
 <main id="main">
 <header class="page-head">
 <div class="wrap">
 <p class="crumbs"><a href="/">MacBrains Labs</a> / <a href="/notes/">Notes</a> / N/003</p>
-<h1>I got the ceiling wrong.</h1>
-<p class="lede">A plausible throughput explanation failed. Under a controlled change to input geometry and weight size, the behavior it predicted didn’t show up.</p>
+<h1>The 57.3 tok/s ceiling was wrong</h1>
+<p class="lede">I thought memory bandwidth set a hard limit on decode speed. When I changed the input geometry and the weight size in a controlled way, the behavior that theory predicted didn’t show up.</p>
 <dl class="facts">
 <div><dt>Note</dt><dd>N/003</dd></div>
 <div><dt>Device</dt><dd>A18 Pro</dd></div>
@@ -132,34 +132,34 @@
 <nav class="toc" aria-label="Note N/003">
 <span class="label">Note N/003</span>
 <ol>
-<li><a href="#hypothesis">First explanation</a></li>
+<li><a href="#hypothesis">Where the ceiling came from</a></li>
 <li><a href="#falsifier">Experiments</a></li>
 <li><a href="#measured">Batch sweep</a></li>
 <li><a href="#admission">What counts</a></li>
-<li><a href="#meaning">Takeaway</a></li>
+<li><a href="#meaning">What I take from it</a></li>
 </ol>
 <div class="toc-out"><a href="/notes/lfm-chain/">Next: LFM2.5 chain</a></div>
 </nav>
 <article class="article">
-<h2 id="hypothesis">The first explanation I liked</h2>
-<p>The compiler’s <code>analytics.json</code> showed an internal DRAM bandwidth planning figure of 51.2 GB/s. Dividing that number by the as-stored 893 MB external weight file gave about <strong>57.3 tokens/sec</strong>, close to an early peak. It seemed to support a hard bandwidth ceiling.</p>
-<p>But having the right units doesn’t make it a causal test. The calculation predicted two things. Halving the bytes read per token would increase throughput. And more real work per dispatch would still be held to that same byte rate.</p>
+<h2 id="hypothesis">Where the ceiling came from</h2>
+<p>The compiler’s <code>analytics.json</code> showed an internal DRAM bandwidth planning figure of 51.2 GB/s. Dividing that number by the as-stored 893 MB external weight file gave about <strong>57.3 tokens/sec</strong>, close to an early peak, so it seemed to support a hard bandwidth ceiling.</p>
+<p>Having the right units doesn’t make it a causal test, though. The calculation predicted that halving the bytes read per token would increase throughput, and that more real work per dispatch would still be held to the same byte rate.</p>
 
 <h2 id="falsifier">What the experiments showed</h2>
-<p>Two observations broke that model. First, the smaller LUT2 weights didn’t give the matching speedup. Second, a K sweep (batch K per dispatch, on a probe model) moved useful work faster than the supposed throughput limit allowed. I retracted the “57.3 tok/s ceiling” as a K=1 coincidence, not treated as an ANE architectural law.</p>
-<p>Later work refined the picture. Fixed per-call dispatch costs matter in shallow graphs. At <strong>28-layer production depth</strong>, per-layer compute takes up more of each step. The lever that’s been demonstrated is multi-lane execution, not arithmetic on weight bytes alone.</p>
+<p>Neither prediction held. The smaller LUT2 weights didn’t give the matching speedup, and a K sweep (batch K per dispatch, on a probe model) moved useful work faster than the supposed throughput limit allowed. I retracted the “57.3 tok/s ceiling” as a K=1 coincidence, not an ANE architectural law.</p>
+<p>Later work refined the picture. Fixed per-call dispatch costs matter in shallow graphs, and at <strong>28-layer production depth</strong>, per-layer compute takes up more of each step. The lever that’s been demonstrated is multi-lane execution, not arithmetic on weight bytes alone.</p>
 
 <h2 id="measured">The measured batch sweep</h2>
-<figure class="figure">
-<div class="figure-head"><p class="figure-title">Fig. 1: Aggregate tokens per second by real batch shape</p></div>
+<figure class="fig chart">
+<figcaption>Fig. 1: Aggregate tokens per second by real batch shape</figcaption>
 <div role="img" aria-label="Measured aggregate throughput: B=1 45.4, B=2 68.1, B=4 102.1, B=8 125.8 tokens per second">
-<ul class="bars">
-<li><span class="key">B=1</span><span class="bar-track"><span class="bar" style="width:32.43%"></span></span><span class="val">45.4</span></li>
-<li><span class="key">B=2</span><span class="bar-track"><span class="bar" style="width:48.64%"></span></span><span class="val">68.1</span></li>
-<li><span class="key">B=4</span><span class="bar-track"><span class="bar" style="width:72.93%"></span></span><span class="val">102.1</span></li>
-<li><span class="key">B=8</span><span class="bar-track"><span class="bar" style="width:89.86%"></span></span><span class="val">125.8</span></li>
-</ul>
-<div class="axis"><span></span><span class="axis-ticks"><span style="left:0">0</span><span style="left:35.71%">50</span><span style="left:71.43%">100</span></span><span>tok/s</span></div>
+<div class="rows">
+<div class="row"><span class="lab">B=1</span><span class="plot"><i class="bar" style="width:32.43%"></i></span><span class="val">45.4</span></div>
+<div class="row"><span class="lab">B=2</span><span class="plot"><i class="bar" style="width:48.64%"></i></span><span class="val">68.1</span></div>
+<div class="row"><span class="lab">B=4</span><span class="plot"><i class="bar" style="width:72.93%"></i></span><span class="val">102.1</span></div>
+<div class="row"><span class="lab">B=8</span><span class="plot"><i class="bar" style="width:89.86%"></i></span><span class="val">125.8</span></div>
+</div>
+<div class="axis"><span class="plot"><span style="left:0">0</span><span style="left:35.71%">50</span><span style="left:71.43%">100</span></span><span class="unit">tok/s</span></div>
 </div>
 </figure>
 <div class="table-scroll" tabindex="0"><table class="data-table">
@@ -170,8 +170,8 @@
 <tr><td>B=4</td><td class="numeric">102.1</td><td class="numeric">2.25×</td><td>Efficiency knee</td></tr>
 <tr><td>B=8</td><td class="numeric">125.8</td><td class="numeric">2.77×</td><td>Costs more memory</td></tr>
 </tbody></table></div>
-<p>These are <strong>aggregate</strong> throughputs from five interleaved rounds of steady-state measurements. B=4 is the efficiency knee on the 8 GB machine, where bigger batches start giving less back. These aren’t a single stream’s token rate, and they aren’t a measure of end-to-end app experience.</p>
-<p>This is a throughput result only. The sweep timed single-function probe artifacts that had a real batch dimension. A later perplexity check on the B=4 probe, dated 3 July 2026, found its output logits roughly 1000 times larger than the B=1 model’s. The repo’s current records don’t resolve that. The same records say the batch geometry hadn’t been carried into a deployable multi-function model yet.</p>
+<p>These are <strong>aggregate</strong> throughputs from five interleaved rounds of steady-state measurements, not a single stream’s token rate or a measure of end-to-end app experience. B=4 is the efficiency knee on the 8 GB machine, where bigger batches start giving less back.</p>
+<p>This is a throughput result only, and the probes’ output quality wasn’t validated. The sweep timed single-function probe artifacts that had a real batch dimension. A later perplexity check on the B=4 probe, dated 3 July 2026, found its output logits roughly 1000 times larger than the B=1 model’s, and the repo’s current records don’t resolve that. The same records say the batch geometry hadn’t been carried into a deployable multi-function model yet.</p>
 
 <h2 id="admission">What counts as a speed result</h2>
 <pre tabindex="0"><code>ACCEPT only if:
@@ -184,39 +184,18 @@ REJECT:
   fixed [1,1] model + posthoc divide by K
   synthetic tokens from a benchmark argument
   projected tokens/sec treated as measured</code></pre>
-<p>The project rejected a K=16 throughput claim. It came from a shape-locked <code>[1,1]</code> compiled model and a post-hoc divisor. Its reported wall time stayed flat while the headline token rate went up, which pointed to arithmetic, not extra hardware work.</p>
+<p>By those rules the project rejected a K=16 throughput claim. It came from a shape-locked <code>[1,1]</code> compiled model and a post-hoc divisor, and its reported wall time stayed flat while the headline token rate went up. That pointed to arithmetic, not extra hardware work.</p>
 
-<h2 id="meaning">What to take forward</h2>
-<div class="callout"><span class="label">Bounded conclusion</span><p>On the tested Qwen decode setup, real batch geometry increases aggregate throughput. At shallow depth, dispatch overhead is a real cost. At 28 layers, the compute load changes what limits speed. No single constant pulled from a compiler report should be published as a universal throughput ceiling.</p></div>
-<p class="table-caption">Sources: ane-re/docs/FINDINGS.md §§5, 7–9, 13; ANE-RE decision ledger D001, D028, D040, D143, D264. Performance numbers depend on the recorded device, software and thermal conditions.</p>
+<h2 id="meaning">What I take from it</h2>
+<p>On the tested Qwen decode setup, real batch geometry increases aggregate throughput. At shallow depth, dispatch overhead is a real cost, and at 28 layers the compute load changes what limits speed. I wouldn’t publish any single constant pulled from a compiler report as a universal throughput ceiling.</p>
+<p class="table-caption cap">Sources: ane-re/docs/FINDINGS.md §§5, 7–9, 13; ANE-RE decision ledger D001, D028, D040, D143, D264. Performance numbers depend on the recorded device, software and thermal conditions.</p>
 </article>
 </div>
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<div class="footer-grid">
-<div>
-<span class="footer-brand"><img src="/assets/brand-mark-96.png" width="30" height="30" alt=""><span>MacBrains Labs</span></span>
-<p>Independent research on Apple Neural Engine execution, Core ML graph construction and on-device inference. I’m not affiliated with Apple.</p>
-</div>
-<div>
-<span class="label">Email me</span>
-<a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>
-<p>Questions about model execution, numerical parity, hardware behavior, or reproducing one of my tests.</p>
-</div>
-<div>
-<span class="label">Pages</span>
-<ul>
-<li><a href="/research/">Research record</a></li>
-<li><a href="/methods/">Methodology</a></li>
-<li><a href="/notes/">Notes</a></li>
-<li><a href="/publications/">Publications</a></li>
-<li><a href="/security/">Defensive research</a></li>
-<li><a href="/contact/">Contact</a></li>
-</ul>
-</div>
-</div>
-<div class="footer-fine"><span>© 2026 MacBrains Labs · Independent research · No Apple affiliation</span><span>Static site. No cookies, tracking or analytics.</span></div>
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
 </div>
 </footer>
 </body>

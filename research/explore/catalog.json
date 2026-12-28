@@ -40,7 +40,7 @@
       "title": "Qwen2.5 / decode batch sweep",
       "observation": "Aggregate tokens per second",
       "value": "102.1 at B=4",
-      "limitation": "Five-round, interleaved, steady-state run on a single-function, batch-shaped probe. Throughput only. Output quality wasn’t validated. A later perplexity check on the B=4 probe, dated 3 July 2026, found its output logits roughly 1000 times larger than the B=1 model’s. The repository’s current records don’t resolve that (N/003).",
+      "limitation": "Five-round, interleaved, steady-state run on a single-function, batch-shaped probe. This is throughput only, and output quality wasn’t validated. A later perplexity check on the B=4 probe, dated 3 July 2026, found output logits roughly 1000 times larger than the B=1 model’s, which the repository’s current records don’t resolve (N/003).",
       "url": "/research/#measurements",
       "source": "Public research summary",
       "tag": "Qwen2.5"
@@ -92,10 +92,10 @@
     {
       "id": "note-N/001",
       "kind": "note",
-      "title": "Which device did the compiler pick?",
+      "title": "Where the compiler assigns Qwen2.5",
       "observation": "Research note",
       "value": "Qwen2.5, MIL, KV state",
-      "limitation": "State reads, indexed slices, weight.bin offsets and the non-ANE tail.",
+      "limitation": "State reads, indexed slices, weight.bin offsets and the output tail that isn’t on the ANE.",
       "url": "/notes/qwen-lut4/",
       "source": "Public note N/001",
       "tag": "Qwen2.5, MIL, KV state"
@@ -103,10 +103,10 @@
     {
       "id": "note-N/002",
       "kind": "note",
-      "title": "Production passed. Debug diverged.",
+      "title": "LFM passes in production and fails in a debug build",
       "observation": "Research note",
       "value": "LFM, S2, Parity",
-      "limitation": "LFM block-pair parity, 743/743 assignment and why probes change the experiment.",
+      "limitation": "LFM block-pair parity, 743/743 assignment and why adding probes changes the graph.",
       "url": "/notes/lfm-parity/",
       "source": "Public note N/002",
       "tag": "LFM, S2, Parity"
@@ -114,10 +114,10 @@
     {
       "id": "note-N/003",
       "kind": "note",
-      "title": "I got the ceiling wrong.",
+      "title": "The 57.3 tok/s ceiling was wrong",
       "observation": "Research note",
       "value": "A18 Pro, Decode",
-      "limitation": "Batch sweeps, dispatch floors and a hypothesis that measurements overturned.",
+      "limitation": "Batch sweeps, the fixed cost of a dispatch and a bandwidth theory the measurements ruled out.",
       "url": "/notes/decode-regimes/",
       "source": "Public note N/003",
       "tag": "A18 Pro, Decode"
@@ -125,10 +125,10 @@
     {
       "id": "note-N/004",
       "kind": "note",
-      "title": "The chain missed the gate.",
+      "title": "LFM2.5 fails parity once its layers are chained",
       "observation": "Research note",
       "value": "LFM2.5, Parity, Negative",
-      "limitation": "LFM2.5-1.2B layer slices meet a strict ANE parity gate. The 16-layer chain and token logits miss it.",
+      "limitation": "The LFM2.5-1.2B layer slices meet a strict ANE parity gate, but the 16-layer chain and token logits miss it.",
       "url": "/notes/lfm-chain/",
       "source": "Public note N/004",
       "tag": "LFM2.5, Parity, Negative"
@@ -136,10 +136,10 @@
     {
       "id": "note-N/005",
       "kind": "note",
-      "title": "Did either graft pay off?",
+      "title": "What two Core ML grafts cost",
       "observation": "Research note",
       "value": "Placement, Dispatch, Grafts",
-      "limitation": "Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, and it has to earn that back.",
+      "limitation": "Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, so it has to earn that back through accepted drafts.",
       "url": "/notes/graft-costs/",
       "source": "Public note N/005",
       "tag": "Placement, Dispatch, Grafts"
@@ -147,10 +147,10 @@
     {
       "id": "note-N/006",
       "kind": "note",
-      "title": "Same program, no Core ML.",
+      "title": "Running LFM3 without Core ML",
       "observation": "Research note",
       "value": "ANEC, A18 Pro, Decode",
-      "limitation": "The same compiled LFM3 program through Core ML and through a direct Neural Engine driver. Identical outputs, and a decode-step gain that grew with context.",
+      "limitation": "I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context.",
       "url": "/notes/native-backend/",
       "source": "Public note N/006",
       "tag": "ANEC, A18 Pro, Decode"

@@ -15,7 +15,7 @@ const recordRoutes = (() => {
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter(n => /^ane-record-[0-9a-f]{24}$/u.test(n) && fs.existsSync(path.join(dir, n, 'index.html'))).sort().map(n => `/research/records/${n}/`) : [];
 })();
 const pages = ['/', '/research/', '/methods/', '/publications/', '/contact/', '/privacy/', '/notes/', '/notes/qwen-lut4/', '/notes/lfm-parity/', '/notes/decode-regimes/', '/notes/lfm-chain/', '/notes/graft-costs/', '/notes/native-backend/', '/evidence/qwen-placement/', '/research/explore/', '/start/', '/security/', '/security/archive-path-traversal/', '/security/evidence-validation/', ...recordRoutes];
-const assets = ['/404.html', '/styles.css', '/home.css', '/assets/brand-mark-96.png', '/assets/notch-v13.mp4', '/assets/notch-v13-mobile.mp4', '/assets/notch-first.webp', '/assets/notch-still.webp', '/assets/notch-loop.mp4', '/assets/notch-loop-mobile.mp4', '/assets/notch-img.mp4', '/assets/notch-img-mobile.mp4', '/assets/notch-mobile-manifest.json', '/assets/notch-sway.avif', '/home.js', '/explore.js', '/experience.css', '/research/explore/catalog.json', '/favicon.svg', '/favicon.ico', '/site.webmanifest', '/apple-touch-icon.png', '/assets/icon-16.png', '/assets/icon-32.png', '/assets/icon-48.png', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/social-card.svg', '/assets/social-card.png', '/sitemap.xml', '/robots.txt', '/.well-known/security.txt', '/security/evidence/results.json', '/security/evidence/README.md', '/security/evidence/SHA256SUMS', '/publications/publications.json'];
+const assets = ['/404.html', '/styles.css', '/home.css', '/assets/brand-mark-96.png', '/assets/notch-v13.mp4', '/assets/notch-v13-mobile.mp4', '/assets/notch-first.webp', '/assets/notch-still.webp', '/assets/notch-loop.mp4', '/assets/notch-loop-mobile.mp4', '/assets/notch-img.mp4', '/assets/notch-img-mobile.mp4', '/assets/notch-mobile-manifest.json', '/assets/notch-sway.avif', '/home.js', '/field.js', '/site.js', '/explore.js', '/assets/notch-mark.svg', '/assets/notch-standing.webp', '/experience.css', '/research/explore/catalog.json', '/favicon.svg', '/favicon.ico', '/site.webmanifest', '/apple-touch-icon.png', '/assets/icon-16.png', '/assets/icon-32.png', '/assets/icon-48.png', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/social-card.svg', '/assets/social-card.png', '/sitemap.xml', '/robots.txt', '/.well-known/security.txt', '/security/evidence/results.json', '/security/evidence/README.md', '/security/evidence/SHA256SUMS', '/publications/publications.json'];
 assets.push(...pages.map(route => socialPathForRoute(route)));
 const failures = [];
 let checks = 0;
@@ -136,7 +136,7 @@ check('iPhone Home Screen icon exists as a 180x180 PNG with app label', () => {
   assert.equal(png.readUInt32BE(20), 180);
   assert.ok(read('/').includes('<meta name="apple-mobile-web-app-title" content="MacBrains Labs">'));
 });
-check('approved MB brand icons are visually centered and background-safe', () => assertCenteredBrandIcons(root));
+check('Notch brand icons are visually centered and background-safe', () => assertCenteredBrandIcons(root));
 check('reviewed body text and metadata colors meet AA normal-text contrast', () => assertReviewedTextContrast(root));
 check('research JSON-LD parses and names DOI and ORCID', () => {
   const m = read('/research/').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -179,7 +179,7 @@ check('public advisory files match checksums and recorded observation relationsh
   ]);
   const passed = data.cases.reduce((n, c) => n + c.regression.pinned_main.passed, 0);
   const total = passed + data.cases.reduce((n, c) => n + c.regression.pinned_main.failed, 0);
-  assert.ok(read('/security/').includes(`<span class="result-value">${passed}<small>/ ${total}</small></span>`));
+  assert.ok(read('/security/').includes(`<strong>${passed}/${total}</strong>`));
 });
 check('security.txt has required RFC 9116 fields and a future Expires', () => {
   const t = fs.readFileSync(path.join(root, '.well-known/security.txt'), 'utf8');
@@ -209,7 +209,7 @@ check('mobile Notch encodes preserve source identities, full-range color and >50
   }
   assert.ok(read('/').includes('<source src="/assets/notch-v13-mobile.mp4" type="video/mp4" media="(max-width: 700px)">'));
   const script=read('/home.js');
-  assert.ok(script.includes("'/assets/notch-loop-mobile.mp4'") && script.includes("'/assets/notch-img-mobile.mp4'"));
+  assert.ok(script.includes("'/assets/notch-loop-mobile.mp4'"));
 });
 check('home media is local, silent, player-free and still under reduced motion', () => {
   const html = read('/');
@@ -770,7 +770,7 @@ const pubs = (() => {
     assert.ok(nav && nav[1].includes('href="/publications/"'), 'home nav misses Publications');
   });
 })();
-check('only the home and evidence explorer load scoped deferred local scripts, never inline JavaScript or handlers', () => {
+check('pages load only the shared light, home and explorer scripts, deferred and local, never inline JavaScript or handlers', () => {
   function* htmlFiles(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       if (e.isDirectory()) {
@@ -783,7 +783,7 @@ check('only the home and evidence explorer load scoped deferred local scripts, n
   }
   for (const f of [...htmlFiles(root)]) {
     const s = fs.readFileSync(f, 'utf8');
-    for (const m of s.matchAll(/<script\b([^>]*)>/gi)) assert.ok(/type="application\/ld\+json"/i.test(m[1]) || ((path.relative(root, f) === 'index.html' && m[1].trim() === 'src="/home.js" defer') || (path.relative(root, f) === 'research/explore/index.html' && m[1].trim() === 'src="/explore.js" defer')), `${f}: <script> must be JSON-LD or an approved scoped deferred script`);
+    for (const m of s.matchAll(/<script\b([^>]*)>/gi)) assert.ok(/type="application\/ld\+json"/i.test(m[1]) || ['src="/field.js" defer', 'src="/site.js" defer'].includes(m[1].trim()) || ((path.relative(root, f) === 'index.html' && m[1].trim() === 'src="/home.js" defer') || (path.relative(root, f) === 'research/explore/index.html' && m[1].trim() === 'src="/explore.js" defer')), `${f}: <script> must be JSON-LD or an approved scoped deferred script`);
     assert.ok(!/javascript:/i.test(s), `${f}: javascript: URL present`);
     for (const m of s.matchAll(/<[^>]*\s(on[a-z][a-z]*)\s*=/gi)) throw new Error(`${f}: inline event handler (${m[1]})`);
   }

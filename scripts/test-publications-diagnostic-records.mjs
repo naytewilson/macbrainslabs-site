@@ -242,7 +242,7 @@ await t('diagnostic record renders scope label, recorded scope, run accounting, 
   assert.ok(art.includes(`href="https://doi.org/${fx.versionDoi}"`));
   assert.ok(art.includes(`href="${fx.siteUrl}"`));
   assert.ok(!html.includes('Prose that must never be rendered'));
-  assert.ok(html.includes('Seven checks stand between upstream and this page.'));
+  assert.ok(html.includes('has to pass seven checks to be listed.'));
   assert.ok(html.includes('<h3>Diagnostic research records</h3>'));
   const block = renderIndexBlock({ records: [rec, legacy] });
   assert.ok(block.includes(`<a href="${fx.siteUrl}"><span class="id">v0.2.0</span>`));
