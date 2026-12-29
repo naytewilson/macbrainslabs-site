@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0f0f">
+<title>Matching the Neural Engine bit for bit on a CPU · MacBrains Labs</title>
+<meta name="description" content="A CPU emulator that matched an A18 Pro’s Neural Engine on 38,486,016 held-out LFM3 values with no mismatches, a compiler bug found on the way, and why one accuracy setting breaks the model.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MacBrains Labs">
+<meta property="og:title" content="Matching the Neural Engine bit for bit on a CPU">
+<meta property="og:description" content="A CPU emulator that matched an A18 Pro’s Neural Engine on 38,486,016 held-out LFM3 values with no mismatches, a compiler bug found on the way, and why one accuracy setting breaks the model.">
+<meta property="og:url" content="https://macbrainslabs.org/notes/neural-engine-rounding/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://macbrainslabs.org/assets/social/notes-neural-engine-rounding.png">
+<meta property="og:image:secure_url" content="https://macbrainslabs.org/assets/social/notes-neural-engine-rounding.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MacBrains Labs research: Matching the Neural Engine bit for bit on a CPU">
+<meta name="twitter:image" content="https://macbrainslabs.org/assets/social/notes-neural-engine-rounding.png">
+<meta name="twitter:image:alt" content="MacBrains Labs research: Matching the Neural Engine bit for bit on a CPU">
+<link rel="canonical" href="https://macbrainslabs.org/notes/neural-engine-rounding/">
+<link rel="icon" href="/assets/brand-mark-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<meta name="apple-mobile-web-app-title" content="MacBrains Labs">
+<link rel="icon" href="/assets/icon-16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script src="/field.js" defer></script>
+<script src="/site.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "MacBrains Labs",
+          "item": "https://macbrainslabs.org/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Notes",
+          "item": "https://macbrainslabs.org/notes/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "N/007",
+          "item": "https://macbrainslabs.org/notes/neural-engine-rounding/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://macbrainslabs.org/notes/neural-engine-rounding/#article",
+      "headline": "Matching the Neural Engine bit for bit",
+      "alternativeHeadline": "Matching the Neural Engine bit for bit on a CPU",
+      "description": "A CPU emulator that matched an A18 Pro’s Neural Engine on 38,486,016 held-out LFM3 values with no mismatches, a compiler bug found on the way, and why one accuracy setting breaks the model.",
+      "url": "https://macbrainslabs.org/notes/neural-engine-rounding/",
+      "mainEntityOfPage": "https://macbrainslabs.org/notes/neural-engine-rounding/",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://macbrainslabs.org/#organization",
+        "name": "MacBrains Labs",
+        "url": "https://macbrainslabs.org/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://macbrainslabs.org/#organization",
+        "name": "MacBrains Labs",
+        "url": "https://macbrainslabs.org/"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "@id": "https://macbrainslabs.org/#website",
+        "name": "MacBrains Labs",
+        "url": "https://macbrainslabs.org/"
+      },
+      "datePublished": "2026-12-29T15:00:00-05:00",
+      "dateModified": "2026-12-29T15:00:00-05:00",
+      "keywords": [
+        "Neural Engine",
+        "Emulator",
+        "Compiler bug"
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="name" href="/" aria-label="MacBrains Labs home"><img src="/assets/notch-mark.svg" width="52" height="36" alt="">MacBrains Labs</a>
+<nav class="nav" aria-label="Main navigation">
+<a href="/research/">Research</a>
+<a href="/methods/">Methods</a>
+<a href="/notes/" aria-current="page">Notes</a>
+<a href="/publications/">Publications</a>
+<a href="/security/">Security</a>
+<a href="/contact/">Contact</a>
+</nav>
+</header>
+<main id="main">
+<header class="page-head">
+<div class="wrap">
+<p class="crumbs"><a href="/">MacBrains Labs</a> / <a href="/notes/">Notes</a> / N/007</p>
+<h1>Matching the Neural Engine bit for bit</h1>
+<p class="lede">I built an emulator that runs LFM3 on the CPU with the Neural Engine’s own rounding. On text it was never tuned on, it matched an A18 Pro on 38,486,016 values with no mismatches. On the way I found a compiler bug that returns answers up to 256 times too large without an error.</p>
+<dl class="facts">
+<div><dt>Note</dt><dd>N/007</dd></div>
+<div><dt>Device</dt><dd>A18 Pro, 8 GB</dd></div>
+<div><dt>System</dt><dd>macOS 27.3.1 (26C91)</dd></div>
+<div><dt>Model</dt><dd>LFM3, strict LUT4</dd></div>
+<div><dt>Measured</dt><dd>28 Dec 2026</dd></div>
+<div><dt>Published</dt><dd><time datetime="2026-12-29T15:00:00-05:00">29 Dec 2026</time></dd></div>
+</dl>
+</div>
+</header>
+<div class="wrap article-layout">
+<nav class="toc" aria-label="Note N/007">
+<span class="label">Note N/007</span>
+<ol>
+<li><a href="#exact">Matching the chip</a></li>
+<li><a href="#bug">The compiler bug</a></li>
+<li><a href="#range">Where the sums peak</a></li>
+<li><a href="#setting">Changing the setting</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#receipts">Receipts</a></li>
+</ol>
+<div class="toc-out"><a href="/notes/">All notes</a></div>
+</nav>
+<article class="article">
+<h2 id="exact">Zero mismatches</h2>
+<p>The Neural Engine doesn’t round the way a CPU does, so a CPU copy of a model normally gives slightly different numbers. I measured how each operation LFM3 uses rounds, wrote the rules down, and built an emulator that follows them. Then I compared every value it produced with the real chip.</p>
+<figure class="fig sky">
+<figcaption>Fig. 1: Emulator against the real Neural Engine, on text it was never tuned on</figcaption>
+<div class="score"><p><b>38,486,016</b> values compared</p><p><b class="none">0</b> mismatches</p></div>
+<div role="img" aria-label="38,486,016 values compared across 24 layers and the output head, with 0 mismatches in every one.">
+<div class="towers"><i style="height:3.12%" data-v="131072" data-name="Layer 0"></i><i style="height:3.12%" data-v="131072" data-name="Layer 1"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 2"></i><i style="height:3.12%" data-v="131072" data-name="Layer 3"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 4"></i><i style="height:3.12%" data-v="131072" data-name="Layer 5"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 6"></i><i style="height:3.12%" data-v="131072" data-name="Layer 7"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 8"></i><i style="height:3.12%" data-v="131072" data-name="Layer 9"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 10"></i><i style="height:3.12%" data-v="131072" data-name="Layer 11"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 12"></i><i style="height:3.12%" data-v="131072" data-name="Layer 13"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 14"></i><i style="height:3.12%" data-v="131072" data-name="Layer 15"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 16"></i><i style="height:3.12%" data-v="131072" data-name="Layer 17"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 18"></i><i style="height:3.12%" data-v="131072" data-name="Layer 19"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 20"></i><i style="height:3.12%" data-v="131072" data-name="Layer 21"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 22"></i><i style="height:3.12%" data-v="131072" data-name="Layer 23"></i><i style="height:24.76%" data-v="1040384" data-name="Output head"></i></div>
+<div class="zeros" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></div>
+<div class="floors" aria-hidden="true"><span style="left:2%">Layer 0</span><span style="left:26%">6</span><span style="left:50%">12</span><span style="left:74%">18</span><span style="left:98%">Head</span></div>
+</div>
+<p class="key"><span class="k-dash"><i class="mark"></i>50,000 values that matched exactly</span><span class="k-zero"><i>0</i>Values that differed</span></p>
+<p class="read" aria-live="polite">Every layer came back with 0 mismatches. Touch a column to see its count.</p>
+<p class="cap">A18 Pro, macOS 27.3.1 (26C91), direct driver, 28 December 2026. One LFM3 build, C++ source text, 8 positions, 512 context. The tall columns are attention layers. Most of what they return is cached history that passes through unchanged, so the short columns and the head are the harder test.</p>
+</figure>
+<p>I tuned the rules on a separate, smaller run: 4 WikiText-2 tokens at 256 context, where all 12,951,552 values match too. After that I left the emulator’s logic alone and ran the text above.</p>
+<p>Each layer was fed the Neural Engine’s own input, so this checks the layers one at a time. It means I can tell a rounding difference from a real bug without guessing, for this model on this chip.</p>
+
+<h2 id="bug">A small constant gives a wrong answer</h2>
+<p>RMSNorm needs the average of a list of squared numbers. In 16-bit math those squares can overflow, so a common fix is to scale the numbers down by a constant first. On this Mac, that average is right down to a constant of 1/128. From 1/256 down, the Neural Engine returns an answer that’s too large, and nothing reports an error.</p>
+<figure class="fig chart zero">
+<figcaption>Fig. 2: How many times too large the answer came back, by scaling constant</figcaption>
+<div class="rows">
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/16, the Neural Engine returned 1.0078 and the exact answer is 1.0074. That’s ordinary rounding."><span class="lab">1/16</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/32, the Neural Engine returned 0.97461 and the exact answer is 0.97425. That’s ordinary rounding."><span class="lab">1/32</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/64, the Neural Engine returned 1.04 and the exact answer is 1.0392. That’s ordinary rounding."><span class="lab">1/64</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/128, the Neural Engine returned 1.0215 and the exact answer is 1.0206. That’s ordinary rounding."><span class="lab">1/128</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row miss" aria-pressed="true" data-read="Scaled by 1/256, the Neural Engine returned 2.043 and the exact answer is 1.021, so it’s 2 times too large. No error was raised."><span class="lab">1/256</span><span class="plot"><i class="link" style="left:6.00%;width:11.00%"></i><i class="dot miss" style="left:17.00%"></i></span><span class="val">2×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/512, the Neural Engine returned 3.877 and the exact answer is 0.96855, so it’s 4 times too large. No error was raised."><span class="lab">1/512</span><span class="plot"><i class="link" style="left:6.00%;width:22.00%"></i><i class="dot miss" style="left:28.00%"></i></span><span class="val">4×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/1,024, the Neural Engine returned 16.484 and the exact answer is 1.0297, so it’s 16 times too large. No error was raised."><span class="lab">1/1,024</span><span class="plot"><i class="link" style="left:6.00%;width:44.00%"></i><i class="dot miss" style="left:50.00%"></i></span><span class="val">16×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/2,048, the Neural Engine returned 63.094 and the exact answer is 0.98543, so it’s 64 times too large. No error was raised."><span class="lab">1/2,048</span><span class="plot"><i class="link" style="left:6.00%;width:66.00%"></i><i class="dot miss" style="left:72.00%"></i></span><span class="val">64×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/4,096, the Neural Engine returned 257.25 and the exact answer is 1.0042, so it’s 256 times too large. No error was raised."><span class="lab">1/4,096</span><span class="plot"><i class="link" style="left:6.00%;width:88.00%"></i><i class="dot miss" style="left:94.00%"></i></span><span class="val">256×</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:6.00%">1×</span><span style="left:28.00%">4×</span><span style="left:50.00%">16×</span><span style="left:72.00%">64×</span><span style="left:94.00%">256×</span></span></div>
+<p class="key"><span><i class="dot"></i>Correct to rounding</span><span><i class="dot lit"></i>Wrong, with no error raised</span></p>
+<p class="read" aria-live="polite">Scaled by 1/256, the Neural Engine returned 2.043 and the exact answer is 1.021, so it’s 2 times too large. No error was raised.</p>
+<p class="cap">A18 Pro, macOS 27.3.1 (26C91), direct driver. One program and one random input of 2,048 values per constant, 28 December 2026. Each step along the scale is 4 times larger. I’ve only tested this macOS build.</p>
+</figure>
+<p>I hit this in LFM3 while adding an extra output to inspect a layer. Nine of its layers scale by 1/256. Exposing <code>ffn_down_out_4d</code> in one of them changed that layer’s output, even though the exposed value itself was right. The model as I normally run it isn’t affected, as the comparison above shows for all 24 layers.</p>
+<p>I haven’t proven the cause. It fits the compiler folding the constant into the squaring step, which would go wrong once the squared constant drops below 1/16,384, the smallest normal 16-bit value. Until that’s settled, I keep the constant at 1/128 or larger, or read the value after the scaling instead of before it. An earlier probe through Core ML showed the same kind of change.</p>
+
+<h2 id="range">How large the sums get</h2>
+<p>When the Neural Engine multiplies matrices, it adds the products up as fixed-point numbers in a 32-bit accumulator. A setting called the binary point trades precision against range: each step up halves the rounding step and also halves the largest sum that fits. The default is 16, which allows sums up to 32,768. The rule was <a href="https://github.com/aurora-silicon/mil-hwx-compiler/pull/61">worked out by the mil-hwx-compiler project</a> on an M5 Pro, and the setting reached the open-source driver I use in <a href="https://github.com/paoloanzn/ane-native/pull/26">ane-native’s pull request 26</a>. My part was checking it on the A18 Pro, where all 1,146,880 outputs I compared across settings 4 to 31 matched the rule exactly.</p>
+<p>A setting of 20 looked like free accuracy. On one LFM3 operation, <code>out_proj</code> in layer 0, it cut the error against the exact sum from 0.00383 to 0.000295. So I checked whether the rest of the model fits in the smaller range.</p>
+<figure class="fig chart long zero">
+<figcaption>Fig. 3: Largest running sum in each kind of operation, against the limit at three settings</figcaption>
+<div class="rows limits">
+<button type="button" class="row miss" aria-pressed="true" data-read="w2 peaked at 16,980, in layer 1. That fits under the default limit and is about 8 times the limit at 20. Of its 14,745,600 outputs, 21,007 would have overflowed there."><span class="lab"><code>w2</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot miss" style="left:81.52%"></i></span><span class="val">16,980</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="out_proj peaked at 1,473, in layer 23. That fits at 16 and at 20, but not at 24."><span class="lab"><code>out_proj</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot" style="left:56.04%"></i></span><span class="val">1,473</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="w3 peaked at 763, in layer 22. That fits at 16 and at 20, but not at 24."><span class="lab"><code>w3</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot" style="left:49.18%"></i></span><span class="val">763</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="attn_sum peaked at 547, in layer 2. That fits at 16 and at 20, but not at 24."><span class="lab"><code>attn_sum</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot" style="left:45.72%"></i></span><span class="val">547</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="attn_logits peaked at 214, in layer 14. That fits at 16 and at 20, but not at 24."><span class="lab"><code>attn_logits</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot" style="left:35.94%"></i></span><span class="val">214</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="w1 peaked at 142, in layer 22. That fits at 16 and at 20, but not at 24."><span class="lab"><code>w1</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot" style="left:31.65%"></i></span><span class="val">142</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="attn_values peaked at 105, in layer 10. That fits at 16 and at 20, and at 24 too."><span class="lab"><code>attn_values</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot" style="left:28.50%"></i></span><span class="val">105</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="conv_w peaked at 51, in layer 23. That fits at 16 and at 20, and at 24 too."><span class="lab"><code>conv_w</code></span><span class="plot"><i class="limit" style="left:30.57%"></i><i class="limit" style="left:59.47%"></i><i class="limit" style="left:88.37%"></i><i class="dot" style="left:20.91%"></i></span><span class="val">51</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:30.57%">128</span><span style="left:59.47%">2,048</span><span style="left:88.37%">32,768</span></span></div>
+<p class="key"><span><i class="dot"></i>Fits at 20</span><span><i class="dot lit"></i>Overflows at 20</span></p>
+<p class="read" aria-live="polite">w2 peaked at 16,980, in layer 1. That fits under the default limit and is about 8 times the limit at 20. Of its 14,745,600 outputs, 21,007 would have overflowed there.</p>
+<p class="cap">The dashed lines are the limits at settings 24, 20 and 16, left to right. The scale is logarithmic. One pass of 300 real tokens through all 24 layers and the head, with sums computed on the host from the real inputs. The operations not drawn all peaked at 32 or less. Longer text could push <code>attn_sum</code> higher.</p>
+</figure>
+
+<h2 id="setting">Raising it breaks the model</h2>
+<p>One operation doesn’t fit. The weights of <code>w2</code>, the last step of each feed-forward block, are stored scaled up by 16 to 256 and scaled back afterwards, so its running sums are far larger than anything else in the model. That’s enough to ruin it at 19, and it already gets worse at 18.</p>
+<figure class="fig chart long">
+<figcaption>Fig. 4: Tokens guessed right out of 906, by accumulator setting</figcaption>
+<div class="rows">
+<button type="button" class="row" aria-pressed="false" data-read="At 16 it picked 436 of 906 tokens right, with a perplexity of 12.90."><span class="lab">16, default</span><span class="plot"><i class="bar" style="width:87.20%"></i></span><span class="val">436</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 17 it picked 436 of 906 tokens right, with a perplexity of 12.90."><span class="lab">17</span><span class="plot"><i class="bar" style="width:87.20%"></i></span><span class="val">436</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 18 it picked 405 of 906 tokens right, with a perplexity of 17.64."><span class="lab">18</span><span class="plot"><i class="bar lit" style="width:81.00%"></i></span><span class="val">405</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="At 19 it picked 140 of 906 tokens right, with a perplexity of 598."><span class="lab">19</span><span class="plot"><i class="bar lit" style="width:28.00%"></i></span><span class="val">140</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 20 I didn’t score it, because the text it generated was almost all stray punctuation."><span class="lab">20</span><span class="plot"></span><span class="val">garbage</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 24 I didn’t score it, because the text it generated was almost all stray punctuation."><span class="lab">24</span><span class="plot"></span><span class="val">garbage</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 20, with w2 stored 16 times smaller, it picked 436 of 906 tokens right, the same count as the default. Perplexity was 12.90, also the same."><span class="lab">20, w2 rescaled</span><span class="plot"><i class="bar" style="width:87.20%"></i></span><span class="val">436</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">0</span><span style="left:40.00%">200</span><span style="left:80.00%">400</span></span></div>
+<p class="key"><span class="k-bar"><i class="bar"></i>As good as the default</span><span class="k-bar"><i class="bar lit"></i>Worse</span></p>
+<p class="read" aria-live="polite">At 19 it picked 140 of 906 tokens right, with a perplexity of 598.</p>
+<p class="cap">Teacher-forced on one WikiText-2 passage, one run per setting on the A18 Pro. A token counts when the model’s top choice is the real next token. Setting the default by hand gave the same score as leaving it alone.</p>
+</figure>
+<p>Storing <code>w2</code> 16 times smaller makes 20 work again, but it doesn’t gain anything I can measure: the score is the same here, and the log-probability is very slightly worse on a code passage and a long passage. I’m keeping the default.</p>
+
+<h2 id="limits">What this doesn’t cover</h2>
+<p>Everything here is one Mac, one macOS build and one LFM3 build. The bug’s threshold could move with the next compiler. The accumulator rule only covers convolution and matrix multiply. The emulator hasn’t been compared at 1,024 or 2,048 context, and the bit-for-bit comparison used the direct driver, not Core ML. I didn’t measure speed or energy at any other setting.</p>
+<p>In the same session, some test convolutions meant for the Neural Engine were placed on the CPU by Core ML. Those runs say nothing about the Neural Engine, so they aren’t counted here.</p>
+
+<h2 id="receipts">Receipts</h2>
+<div class="table-scroll" tabindex="0"><table class="data-table">
+<thead><tr><th scope="col">Receipt</th><th scope="col">Used for</th><th scope="col">SHA-256 (first 16)</th></tr></thead>
+<tbody>
+<tr><td><code>h17-bitexact-lfm3-20261228/logs/heldout.log</code></td><td>Fig. 1</td><td><code>e6bf4b2d9b4c6fbf</code></td></tr>
+<tr><td><code>h17-bitexact-lfm3-20261228/logs/emu2.log</code></td><td>Tuning run</td><td><code>6b5670c18f1bedc4</code></td></tr>
+<tr><td><code>h17-bitexact-lfm3-20261228/logs/ops2.log</code></td><td>Fig. 2</td><td><code>65b7c394a594f58b</code></td></tr>
+<tr><td><code>h17-lfm3-range-20261228/logs/range300.log</code></td><td>Fig. 3</td><td><code>3f074987d74c503a</code></td></tr>
+<tr><td><code>h17-lfm3-range-20261228/RECEIPT.md</code></td><td>Fig. 4</td><td><code>f8c1b52ef536f52d</code></td></tr>
+<tr><td><code>h17-accumulator-20261228/RECEIPT.md</code></td><td>Accumulator rule</td><td><code>1141cabb484bcd23</code></td></tr>
+</tbody></table></div>
+<p class="table-caption cap">These files aren’t public downloads. This note hasn’t been through the review my <a href="/publications/">published records</a> get.</p>
+</article>
+</div>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>If you have a question, or you reran something and got a different answer, email <a class="footer-mail" href="mailto:research@macbrainslabs.org">research@macbrainslabs.org</a>.</p>
+<p class="footer-fine">© 2026 MacBrains Labs, independent Apple Silicon research by <a href="https://orcid.org/0009-0003-4026-8212">Nayte Wilson</a>. Not affiliated with Apple. No cookies, tracking or analytics.</p>
+</div>
+</footer>
+</body>
+</html>

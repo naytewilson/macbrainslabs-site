@@ -156,6 +156,17 @@
       "tag": "ANEC, A18 Pro, Decode"
     },
     {
+      "id": "note-N/007",
+      "kind": "note",
+      "title": "Matching the Neural Engine bit for bit",
+      "observation": "Research note",
+      "value": "LFM3, Emulator, Compiler bug",
+      "limitation": "A CPU emulator that matched the chip on 38 million held-out values, and a compiler bug that returns answers up to 256 times too large without an error.",
+      "url": "/notes/neural-engine-rounding/",
+      "source": "Public note N/007",
+      "tag": "LFM3, Emulator, Compiler bug"
+    },
+    {
       "id": "archive-ane-record-7663c2bc987a7054b0510871",
       "kind": "archive",
       "title": "LFM3-1.7B v0.2.0 on one Apple A18 Pro — identical outputs in 5 of 5 strict-LUT4 matrix runs",

@@ -157,7 +157,7 @@
     marks.paint(ctx, p * 0.17);
   }
 
-  // Charts. marks: [{x, y, len, kind}] with kind 0 plain, 1 lit, 2 dim, and row
+  // Charts. marks: [{x, y, len, kind}] with kind 0 plain, 1 lit, 2 dim, 3 under the turning lamp, and row
   // for the row it belongs to. T is seconds since the chart came on screen.
   // held is the selected row, eased; pointer as above.
   function drawMarks(ctx, marks, s) {
@@ -173,6 +173,7 @@
       const y = m.y - far * (18 + 46 * hash(m.row + 3, k));
       const angle = far * (seed - 0.5) * 7;
       let light = m.kind === 1 ? 0.85 : 0;
+      if (m.kind === 3) light = 0.95 * Math.pow(Math.abs(Math.cos(Math.atan2(y - s.h * 1.1, x - s.w * 0.618) * 1.5 - s.t * 0.16)), 3); // the page's lamp, turning
       const pass = (x - (s.T * 0.9 - 0.25) * s.w) / 70; // the lamp goes over once as they land
       light = Math.max(light, Math.exp(-pass * pass));
       // After that it keeps coming back, slowly, for as long as the chart is on screen.

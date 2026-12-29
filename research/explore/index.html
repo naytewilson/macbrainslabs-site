@@ -80,9 +80,9 @@
 <form class="evidence-controls" role="search" id="evidence-controls" hidden>
 <label for="evidence-query">Search records</label><input id="evidence-query" type="search" autocomplete="off" placeholder="Model, metric, result, source..." aria-controls="evidence-list">
 <label for="evidence-filter">Evidence kind</label><select id="evidence-filter" aria-controls="evidence-list">
-<option value="all">All public entries</option><option value="measured">Measured (4)</option><option value="planner">Planner reported (3)</option><option value="note">Notes (6)</option><option value="archive">Verified archives (6)</option>
+<option value="all">All public entries</option><option value="measured">Measured (4)</option><option value="planner">Planner reported (3)</option><option value="note">Notes (7)</option><option value="archive">Verified archives (6)</option>
 </select><button type="reset">Clear</button></form>
-<p class="evidence-count" id="evidence-count" aria-live="polite">19 entries from published sources</p>
+<p class="evidence-count" id="evidence-count" aria-live="polite">20 entries from published sources</p>
 <div class="evidence-grid" id="evidence-list"><article class="evidence-card" data-kind="planner" data-search="qwen2.5-1.5b instruct / 28l lut4, production anemll core ml conversion mlcomputeplan / infer 2,090 ane / 79 cpu the 79 cpu operations are the lm_head argmax tail. by assigned operations, that’s 96.4% ane and 3.6% cpu. public research summary qwen2.5">
 <div class="evidence-name"><h3>Qwen2.5-1.5B Instruct / 28L LUT4, production ANEMLL Core ML conversion</h3>
 <div class="evidence-meta"><span class="evidence-type evidence-type-planner">Planner reported</span><span>Qwen2.5</span></div></div>
@@ -173,6 +173,13 @@
 <p class="evidence-observation">Research note<span class="evidence-value">ANEC, A18 Pro, Decode</span></p>
 <p class="evidence-limit">I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context.</p>
 <a class="evidence-link" href="/notes/native-backend/">Public note N/006</a>
+</article>
+<article class="evidence-card" data-kind="note" data-search="matching the neural engine bit for bit research note lfm3, emulator, compiler bug a cpu emulator that matched the chip on 38 million held-out values, and a compiler bug that returns answers up to 256 times too large without an error. public note n/007 lfm3, emulator, compiler bug">
+<div class="evidence-name"><h3>Matching the Neural Engine bit for bit</h3>
+<div class="evidence-meta"><span class="evidence-type evidence-type-note">Note</span><span>LFM3, Emulator, Compiler bug</span></div></div>
+<p class="evidence-observation">Research note<span class="evidence-value">LFM3, Emulator, Compiler bug</span></p>
+<p class="evidence-limit">A CPU emulator that matched the chip on 38 million held-out values, and a compiler bug that returns answers up to 256 times too large without an error.</p>
+<a class="evidence-link" href="/notes/neural-engine-rounding/">Public note N/007</a>
 </article>
 <article class="evidence-card" data-kind="archive" data-search="lfm3-1.7b v0.2.0 on one apple a18 pro — identical outputs in 5 of 5 strict-lut4 matrix runs published archive integrity: verified v0.6.0 same-chip, byte-reproducible on apple a18 pro (mac17,5), macos 27.3 (build 26c60), coreml 3610.2.3; ane execution inferred from core ml compute-plan placement; no novelty claim published release and doi 10.5281/zenodo.25135880 lfm3">
 <div class="evidence-name"><h3>LFM3-1.7B v0.2.0 on one Apple A18 Pro — identical outputs in 5 of 5 strict-LUT4 matrix runs</h3>
