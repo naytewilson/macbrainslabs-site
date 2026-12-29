@@ -88,7 +88,7 @@
         "url": "https://macbrainslabs.org/"
       },
       "datePublished": "2026-12-09T22:30:00-05:00",
-      "dateModified": "2026-12-09T22:30:00-05:00",
+      "dateModified": "2026-12-29T15:00:00-05:00",
       "keywords": [
         "ANEC",
         "Native driver",
@@ -126,6 +126,7 @@
 <div><dt>Outputs</dt><dd>Identical on every case run</dd></div>
 <div><dt>Result</dt><dd>Promising, not qualified</dd></div>
 <div><dt>Published</dt><dd><time datetime="2026-12-09T22:30:00-05:00">9 Dec 2026</time></dd></div>
+<div><dt>Revised</dt><dd><time datetime="2026-12-29T15:00:00-05:00">29 Dec 2026</time></dd></div>
 </dl>
 </div>
 </header>
@@ -138,6 +139,7 @@
 <li><a href="#context">By context</a></li>
 <li><a href="#seat">The seat-valid run</a></li>
 <li><a href="#equal">Same outputs</a></li>
+<li><a href="#drafting">Guessing ahead</a></li>
 <li><a href="#limits">Where this stands</a></li>
 <li><a href="#integrity">Receipts</a></li>
 </ol>
@@ -207,10 +209,34 @@
 <p>I dumped every segment output from both drivers and compared them byte for byte. They were identical at 256 context in both plan builds over 200 tokens, on the shipped 2,048 plan over 200 tokens, at the 256 context boundary (both stopped at 256 steps when asked for 300), and on a second pass after a session reset. In the first pair of the seat run, both drivers produced the same 71-step token sequence. In the single-program tests, outputs matched Core ML’s with a maximum absolute difference of 0.0 after conversion to float32.</p>
 <p>That’s proven for those cases only. It isn’t a general equivalence proof for every plan or input.</p>
 
+<h2 id="drafting">Guessing several tokens ahead</h2>
+<p>I added this section on 29 December 2026. On 8 December I ran the direct driver with speculative decoding: something cheap guesses the next few tokens, and the model checks them in a single step. I tried two ways of guessing. One looks for text that repeats what’s already there. The other adds a small neural drafter, <a href="https://huggingface.co/Lottolabs/LFM3-1.7B-DFlash-Drafter">published by Lottolabs</a>, which I compiled for the Neural Engine.</p>
+<figure class="fig chart long">
+<figcaption>Fig. 2: Tokens per second with the direct driver, with and without guessing ahead</figcaption>
+<div class="rows">
+<button type="button" class="row" aria-pressed="false" data-read="JSON: one token at a time averaged 43.2 tok/s over 4 runs, from 40.3 to 46.5."><span class="lab">JSON, one token</span><span class="plot"><i class="link" style="left:20.60%;width:12.40%"></i><i class="dot cpu" style="left:26.38%"></i></span><span class="val">43.2</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="JSON: guessing by lookup averaged 57.8 tok/s over 4 runs, from 40.8 to 70.3. It ranged that widely across the 4 rounds."><span class="lab">JSON, lookup</span><span class="plot"><i class="link" style="left:21.60%;width:59.00%"></i><i class="dot" style="left:55.68%"></i></span><span class="val">57.8</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="JSON: lookup plus the neural drafter averaged 67.6 tok/s over 4 runs, from 64.3 to 71.6."><span class="lab">JSON, + neural</span><span class="plot"><i class="link" style="left:68.60%;width:14.60%"></i><i class="dot lit" style="left:75.18%"></i></span><span class="val">67.6</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Code: one token at a time averaged 43.1 tok/s over 4 runs, from 35.4 to 46.9."><span class="lab">Code, one token</span><span class="plot"><i class="link" style="left:10.80%;width:23.00%"></i><i class="dot cpu" style="left:26.22%"></i></span><span class="val">43.1</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Code: guessing by lookup averaged 57.0 tok/s over 4 runs, from 53.1 to 60.9."><span class="lab">Code, lookup</span><span class="plot"><i class="link" style="left:46.20%;width:15.60%"></i><i class="dot" style="left:53.92%"></i></span><span class="val">57.0</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Code: lookup plus the neural drafter averaged 52.3 tok/s over 4 runs, from 47.1 to 57.9."><span class="lab">Code, + neural</span><span class="plot"><i class="link" style="left:34.20%;width:21.60%"></i><i class="dot lit" style="left:44.62%"></i></span><span class="val">52.3</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Prose: one token at a time averaged 46.6 tok/s over 4 runs, from 42.1 to 48.7."><span class="lab">Prose, one token</span><span class="plot"><i class="link" style="left:24.20%;width:13.20%"></i><i class="dot cpu" style="left:33.16%"></i></span><span class="val">46.6</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Prose: guessing by lookup averaged 56.7 tok/s over 4 runs, from 55.9 to 58.1."><span class="lab">Prose, lookup</span><span class="plot"><i class="link" style="left:51.80%;width:4.40%"></i><i class="dot" style="left:53.46%"></i></span><span class="val">56.7</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Prose: lookup plus the neural drafter averaged 56.0 tok/s over 4 runs, from 51.7 to 58.5."><span class="lab">Prose, + neural</span><span class="plot"><i class="link" style="left:43.40%;width:13.60%"></i><i class="dot lit" style="left:51.92%"></i></span><span class="val">56.0</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">30</span><span class="far" style="left:20.00%">40</span><span style="left:40.00%">50</span><span class="far" style="left:60.00%">60</span><span style="left:80.00%">70</span></span></div>
+<p class="key"><span><i class="dot cpu"></i>One token at a time</span><span><i class="dot"></i>Lookup</span><span><i class="dot lit"></i>Lookup plus neural drafter</span></p>
+<p class="read" aria-live="polite">JSON: lookup plus the neural drafter averaged 67.6 tok/s over 4 runs, from 64.3 to 71.6.</p>
+<p class="cap">The dot is the mean of 4 runs and the dashes run from the slowest to the fastest. A18 Pro, 2,048 context, 256 tokens per pass, 8 December 2026. The scale starts at 30. In every round the lookup runs came last, so their order wasn’t balanced. The Mac reported a “fair” thermal state during the neural drafter runs.</p>
+</figure>
+<p>Lookup was 22 to 34% faster than one token at a time on average. Adding the neural drafter helped most on JSON, at 57% faster than one token at a time, and it was faster in all four rounds. It was slower than lookup alone on code and no better on prose. Against lookup on JSON it won two rounds clearly, tied one and lost one, so that lead isn’t settled.</p>
+<p>The text doesn’t stay the same for all 256 tokens. With the neural drafter it matched one-token decoding for the first 236 tokens on JSON, 93 on code and 119 on prose, and then went its own way. Lookup alone split at the same places, except in two of the JSON rounds, where it split after 33. My best explanation is that checking several tokens at once rounds slightly differently and flips near ties, but I haven’t proven that, and I didn’t score the quality of the text.</p>
+<p>These are times per decode round, and the build is different from the ones in the tables above, so don’t compare the two.</p>
+
 <h2 id="limits">Where this stands</h2>
 <p>The direct driver runs the same compiled program, gives the same outputs on every case I ran, and gains more on Core ML per decode step as context grows. One seat-valid run shows +10.7% at 1,024 tokens. That was a reason to keep going, but it isn’t a qualified backend.</p>
-<p>I haven’t measured wall-clock tokens per second, energy per token, time to first token, tail latency in a valid comparison, or memory use. Prefill, the resident server and speculative decode are refused by the direct path for now. It also has no compile cache, so opening the 1,024 segment took 27.8 s, against 0.7 s for Core ML to load it. Two later fixes to the runner were built but never run on hardware.</p>
-<p>I stopped this work on 6 December 2026. Core ML remains the default and the qualified production backend. Nothing has been offered upstream to the library’s author.</p>
+<p>I haven’t measured wall-clock tokens per second, energy per token, time to first token, tail latency in a valid comparison, or memory use. When I first published this, the direct path refused prefill, the resident server and speculative decode. Speculative decode has run since, as shown above. It also had no compile cache then, so opening the 1,024 segment took 27.8 s, against 0.7 s for Core ML to load it. Two later fixes to the runner were built but never run on hardware.</p>
+<p>I stopped the comparison with Core ML on 6 December 2026. Core ML remains the default and the qualified production backend. Nothing has been offered upstream to the library’s author.</p>
 
 <h2 id="integrity">The receipts and their limits</h2>
 <p>All runs were on one Mac17,5 (Apple A18 Pro, 8 GB) running macOS 27.3 (the single-program evaluation recorded build 26C5056a). The single-program evaluation records host load, battery and thermal state at the start of every arm. The decode runs went through my measurement seat, which writes a receipt per run.</p>
@@ -223,6 +249,8 @@
 <tr><td><code>l6c1024_20261205T140417Z/anvil_ane_receipt.json</code> (seat receipt)</td><td>5 Dec 2026</td><td><code>fbcc4e2ebd9eae59</code></td></tr>
 <tr><td><code>l6c1024_20261205T140417Z/L6_full.log</code> (per-run timings)</td><td>5 Dec 2026</td><td><code>277e2ce9bba1fe22</code></td></tr>
 <tr><td><code>07_anec_run_native_backend_20261205/RANGE_PROFILE_AND_OPCOUNTS.md</code></td><td>5 Dec 2026</td><td><code>2230cbefe33e2bb6</code></td></tr>
+<tr><td><code>dse3-p4/p4_5_c2048_summary.json</code> (guessing ahead)</td><td>8 Dec 2026</td><td><code>e9cf46bf954f5163</code></td></tr>
+<tr><td><code>dse3-p4/p4_5_spec/full/abba_c2048_full/json/</code> (its 36 runs, hash of their hashes)</td><td>8 Dec 2026</td><td><code>f80240aab80f4dd2</code></td></tr>
 </tbody></table></div>
 <p class="table-caption cap">Source: ane-re receipts, the backend hand-off and the measurement seat’s run directory. Referenced artifacts aren’t public downloads.</p>
 </article>

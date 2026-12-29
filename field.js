@@ -157,11 +157,35 @@
     marks.paint(ctx, p * 0.17);
   }
 
+  const WHEEL = ['#6ecdff', '#c4ff9a', '#ffc25c', '#ff6ea5', '#c55fff', '#74abff', '#5eff8e', '#96ff5e', '#6ecdff']; // --light in styles.css, closed into a ring
+  // A dot in a chart: plain, hollow (ring) or, for kind 1, always in the light.
+  // The light goes round it the way it goes round Notch. On a plain dot it stays on the rim, so a
+  // touched dot never reads as one the key calls lit.
+  function disc(ctx, m, x, y, r, light, e, t) {
+    const lit = m.kind === 1 ? 1 : clamp(light * 1.15, 0, 1);
+    const put = (paint, alpha, rim) => {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, rim ? r - 1.5 : r, 0, TAU);
+      if (rim) { ctx.lineWidth = 3; ctx.strokeStyle = paint; ctx.stroke(); } else { ctx.fillStyle = paint; ctx.fill(); }
+    };
+    if (m.ring) { ctx.globalAlpha = e; ctx.fillStyle = '#0d0f0f'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+    if (m.kind !== 1) put(m.ring ? '#aab1ad' : '#f0f2ee', e, m.ring);
+    if (lit > 0.03) {
+      const g = ctx.createConicGradient ? ctx.createConicGradient(t * 0.5 + x / 90, x, y) : ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+      WHEEL.forEach((c, i) => g.addColorStop(i / (WHEEL.length - 1), c));
+      put(g, e * lit, m.kind !== 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // Charts. marks: [{x, y, len, kind}] with kind 0 plain, 1 lit, 2 dim, 3 under the turning lamp, and row
-  // for the row it belongs to. T is seconds since the chart came on screen.
-  // held is the selected row, eased; pointer as above.
+  // for the row it belongs to. up stands a dash on end, wide and base set its width and its strength
+  // out of the light, and r makes it a dot. T is seconds since the chart came on screen.
+  // held is the selected row, eased, and was the one before it; pointer as above.
   function drawMarks(ctx, marks, s) {
-    const out = sheet();
+    const sheets = new Map();
+    const dots = [];
     for (let k = 0; k < marks.length; k++) {
       const m = marks[k];
       const seed = hash(k, m.row + 1);
@@ -171,7 +195,7 @@
       const far = 1 - e;
       const x = m.x + far * (seed - 0.5) * 90;
       const y = m.y - far * (18 + 46 * hash(m.row + 3, k));
-      const angle = far * (seed - 0.5) * 7;
+      const angle = far * (seed - 0.5) * 7 + (m.up ? Math.PI / 2 : 0);
       let light = m.kind === 1 ? 0.85 : 0;
       if (m.kind === 3) light = 0.95 * Math.pow(Math.abs(Math.cos(Math.atan2(y - s.h * 1.1, x - s.w * 0.618) * 1.5 - s.t * 0.16)), 3); // the page's lamp, turning
       const pass = (x - (s.T * 0.9 - 0.25) * s.w) / 70; // the lamp goes over once as they land
@@ -179,18 +203,24 @@
       // After that it keeps coming back, slowly, for as long as the chart is on screen.
       const again = (x + y * 0.35) / s.w - ((s.t * 0.085 + 0.1) % 1.7) + 0.25;
       light = Math.max(light, 0.8 * Math.exp(-again * again * 160) * (s.t > 2.4 ? 1 : 0));
-      if (m.row === s.held) light = Math.max(light, 0.95 * s.hold);
+      const held = m.row === s.held ? s.hold : m.row === s.was ? 1 - s.hold : 0;
+      light = Math.max(light, 0.95 * held);
       if (s.pointer.on > 0.01) {
         const px = x - s.pointer.x;
         const py = y - s.pointer.y;
         light = Math.max(light, s.pointer.on * Math.exp(-(px * px + py * py) / (2 * 42 * 42)));
       }
+      if (m.r) { dots.push([m, x, y, m.r * (0.3 + 0.7 * e) * (1 + 0.2 * Math.max(held, light * 0.7)), light, e]); continue; }
       const l = Math.max(0.01, m.len / 2) * (0.3 + 0.7 * e);
-      const plain = m.kind === 2 ? 0.34 : 0.72;
+      const plain = m.base || (m.kind === 2 ? 0.34 : 0.72);
+      const wide = m.wide || s.width;
+      let out = sheets.get(wide);
+      if (!out) sheets.set(wide, (out = sheet()));
       if (light > 0.3) out.add(hue(x / 210 + y / 420 + s.t * 0.1) + (light > 0.9 ? HUES : 0), clamp(e * (plain + light * 0.5), 0, 1), x, y, Math.cos(angle) * l, Math.sin(angle) * l);
       else out.add(WHITE, e * plain, x, y, Math.cos(angle) * l, Math.sin(angle) * l);
     }
-    out.paint(ctx, s.width);
+    for (const [wide, out] of sheets) out.paint(ctx, wide);
+    for (const [m, x, y, r, light, e] of dots) disc(ctx, m, x, y, r, light, e, s.t); // dots sit on top of the dashes
   }
 
   // Where Notch is in the film, 4 looks a second, as a coarse grid of bits.

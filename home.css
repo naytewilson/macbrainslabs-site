@@ -13,6 +13,12 @@
 .notch-frame.is-wide .notch-film{left:calc(var(--gx) - var(--u)*713);top:calc(89px - var(--u)*57)}
 .hero-copy{position:absolute;left:max(55px,50vw - 754px);top:calc(var(--H)*.618);width:calc(38.2vw + 34px - max(55px,50vw - 754px));transform:translateY(-50%);pointer-events:none}
 h1{font-size:clamp(41px,4.6vw,91.6px);line-height:1;letter-spacing:-.034em}
+/* The strongest result, under the headline. It hangs below, so the headline keeps its place. */
+.first{position:absolute;left:0;top:100%;margin:26px 0 0;font-size:15px;line-height:1.3;color:var(--silk-2)}
+.first a{display:flex;gap:21px;text-decoration:none;pointer-events:auto}
+.first b{display:block;font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.03em;color:var(--silk);font-variant-numeric:tabular-nums}
+.first span{white-space:nowrap}
+.first a:hover span{text-decoration:underline;text-underline-offset:4px}
 .notch-video,.notch-still{display:block;width:100%;height:auto;aspect-ratio:1350/1890}
 .notch-video{position:relative;z-index:1;pointer-events:none}
 .notch-video::-webkit-media-controls,.notch-video::-webkit-media-controls-start-playback-button,.notch-loop::-webkit-media-controls,.notch-loop::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
@@ -36,11 +42,11 @@ h1{font-size:clamp(41px,4.6vw,91.6px);line-height:1;letter-spacing:-.034em}
 /* Results: words 38.2%, charts 61.8% */
 .results{padding-top:34px;padding-bottom:144px}
 .results section{margin-top:144px}
-.results .open-results+section{margin-top:89px}
+.results .first-result{margin-top:55px}
+.first-result h2{margin-bottom:34px}
 .split{display:grid;grid-template-columns:1fr 1.618fr;gap:34px 55px;align-items:start}
 .split>*{min-width:0}
 .results section.split>div:first-child{position:sticky;top:34px}
-.open-results p{font-size:21.6px;line-height:1.45;margin-bottom:0}
 .beside{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:21px;padding-top:21px;border-top:1px solid var(--board-2);font-size:15px}
 .beside p{margin:0}
 .ledger-figure{margin:21px 0 34px}
@@ -81,17 +87,18 @@ td{font:400 14px/1.3 var(--mono);font-stretch:80%}
 .notch-film{top:calc(104px - var(--u)*324)}
 .notch-frame.is-wide{--u:min((var(--H)*.618 - 104px)/1713,80vw/826)}
 .notch-frame.is-wide .notch-film{left:calc(50vw - var(--u)*785);top:calc(104px - var(--u)*57)}
-.hero-copy{left:21px;right:21px;width:auto;top:calc(var(--H)*.618);bottom:0;transform:none;display:grid;grid-template-rows:1.618fr auto 1fr}
+.hero-copy{left:21px;right:21px;width:auto;top:calc(var(--H)*.618);bottom:0;transform:none;display:grid;grid-template-rows:1fr auto auto 1fr}
+.first{position:static;grid-row:3;margin:16px 0 0;font-size:14px}
+.first b{font-size:26px}
 h1{font-size:clamp(33px,10.4vw,67.8px);grid-row:2}
 .intro{display:block;padding-top:89px;padding-bottom:178px}
 .intro p+p{margin-top:21px}
-.open-results p{font-size:16px;line-height:1.55;margin-top:21px}
 .split{display:block}
 .split>*+*{margin-top:34px}
-.open-results>*+*{margin-top:0}
 .results{padding-top:21px;padding-bottom:89px}
 .results section{margin-top:89px}
-.results .open-results+section{margin-top:55px}
+.results .first-result{margin-top:34px}
+.results .first-result h2{margin:0 0 21px}
 .ledger-wide{display:none}
 .ledger-narrow{display:block}
 .builds{gap:0 21px}
