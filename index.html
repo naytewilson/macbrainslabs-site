@@ -30,7 +30,7 @@
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=879cdef5">
+<link rel="stylesheet" href="/styles.css?v=6c8c840e">
 <link rel="stylesheet" href="/home.css?v=49238fa8">
 <script src="/field.js?v=10a00bf0" defer></script>
 <script src="/site.js?v=301ac583" defer></script>
@@ -112,6 +112,42 @@
 </figure>
 </section>
 
+<section class="split" aria-labelledby="long">
+<div>
+<h3 id="long">A 32,000-token context runs on my 8 GB MacBook</h3>
+<p>This is LFM3 with room for 32,768 tokens, using under 900 MB of memory, with every operation assigned to the Neural Engine. The direct driver took 30.0 ms per token and Core ML took 72.7, and the output scores were identical.</p>
+<p>Room isn’t the same as memory. Reading in 30,801 tokens took almost 15 minutes, and from 8,192 tokens up the model found only 1 of the 4 codes I’d hidden in the text. <a href="/notes/native-backend/#long">N/006</a> has every setting.</p>
+</div>
+<div>
+<figure class="fig chart long">
+<figcaption>Milliseconds per token by context size, shorter is faster</figcaption>
+<div class="score"><p><b class="stat">32,768</b> tokens of context</p><p><b class="stat none">2.4×</b> faster than Core ML</p></div>
+<div class="rows">
+<button type="button" class="row" aria-pressed="false" data-read="With room for 16,384 tokens, Core ML took 39.1 ms per token."><span class="lab">16,384, Core ML</span><span class="plot"><i class="bar open" style="left:0.00%;width:48.81%"></i></span><span class="val">39.1</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="With room for 16,384 tokens, the direct driver took 25.1 ms per token, 1.6 times faster than Core ML. The output scores were identical."><span class="lab">16,384, direct</span><span class="plot"><i class="bar lit" style="left:0.00%;width:31.31%"></i></span><span class="val">25.1</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="With room for 32,768 tokens, Core ML took 72.7 ms per token."><span class="lab">32,768, Core ML</span><span class="plot"><i class="bar open" style="left:0.00%;width:90.93%"></i></span><span class="val">72.7</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="With room for 32,768 tokens, the direct driver took 30.0 ms per token, 2.4 times faster than Core ML. The output scores were identical."><span class="lab">32,768, direct</span><span class="plot"><i class="bar lit" style="left:0.00%;width:37.51%"></i></span><span class="val">30.0</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">0</span><span style="left:25.00%">20</span><span style="left:50.00%">40</span><span style="left:75.00%">60</span><span style="left:100.00%">80 ms</span></span></div>
+<p class="key"><span class="k-bar"><i class="bar lit"></i>Direct driver</span><span class="k-bar"><i class="bar open"></i>Core ML</span></p>
+<p class="read" aria-live="polite">With room for 32,768 tokens, the direct driver took 30.0 ms per token, 2.4 times faster than Core ML. The output scores were identical.</p>
+<p class="cap">Median of 32 steps, one run per bar, with 128 tokens already loaded. LFM3 with LUT4 weights, A18 Pro, macOS 27.3 (26C62), 16 December 2026. The Mac reported a “fair” thermal state.</p>
+</figure>
+<figure class="fig chart strip">
+<figcaption>The direct driver at 32,768, by how many tokens were already loaded</figcaption>
+<div class="rows">
+<div class="row"><span class="lab">128</span><span class="plot"><i class="dot" style="left:37.51%"></i></span><span class="val">30.0</span></div>
+<div class="row"><span class="lab">512</span><span class="plot"><i class="dot" style="left:46.79%"></i></span><span class="val">37.4</span></div>
+<div class="row"><span class="lab">2,048</span><span class="plot"><i class="dot" style="left:37.40%"></i></span><span class="val">29.9</span></div>
+<div class="row"><span class="lab">8,192</span><span class="plot"><i class="dot" style="left:33.30%"></i></span><span class="val">26.6</span></div>
+<div class="row"><span class="lab">16,384</span><span class="plot"><i class="dot" style="left:38.14%"></i></span><span class="val">30.5</span></div>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">0</span><span style="left:25.00%">20</span><span style="left:50.00%">40</span><span style="left:75.00%">60</span><span style="left:100.00%">80 ms</span></span></div>
+<p class="cap">One run each. I only timed Core ML with 128 loaded, so there’s nothing to compare these with.</p>
+</figure>
+</div>
+</section>
+
 <section class="split" aria-labelledby="ahead">
 <div>
 <h3 id="ahead">Guessing ahead takes JSON from 43.2 to 67.6 tokens per second</h3>
@@ -161,6 +197,52 @@
 <p class="key"><span><i class="dot"></i>Correct to rounding</span><span><i class="dot lit"></i>Wrong, with no error raised</span></p>
 <p class="read" aria-live="polite">Scaled by 1/256, the Neural Engine returned 2.043 and the exact answer is 1.021, so it’s 2 times too large. No error was raised.</p>
 <p class="cap">A18 Pro, macOS 27.3.1 (26C91), direct driver. One program and one random input of 2,048 values per constant, 28 December 2026. Each step along the scale is 4 times larger. I’ve only tested this macOS build.</p>
+</figure>
+</section>
+
+<section class="split" aria-labelledby="shared">
+<div>
+<h3 id="shared">Eight programs can share one loaded model</h3>
+<p>Loading LFM3 onto the Neural Engine is slow, so I keep one copy loaded in the background and let other programs connect to it. With 8 connected at once, each got exactly the tokens it gets when it runs alone, and the model never had to reload.</p>
+<p>They take turns, so there’s a wait. Half of them had their first turn back within about a second. <a href="/notes/native-backend/#shared">N/006</a> has the details.</p>
+</div>
+<figure class="fig chart">
+<figcaption>Tokens each program got back, compared with running alone</figcaption>
+<div class="score"><p><b class="stat">8</b> programs at once</p><p><b class="stat none">1</b> loaded model</p></div>
+<div class="rows">
+<button type="button" class="row" aria-pressed="true" data-read="Program 1: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 0.50 s."><span class="lab">Program 1</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i><i class="tick" style="left:53.27%"></i><i class="tick" style="left:59.80%"></i><i class="tick" style="left:66.33%"></i><i class="tick" style="left:72.87%"></i><i class="tick" style="left:79.40%"></i><i class="tick" style="left:85.93%"></i><i class="tick" style="left:92.47%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16/16</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Program 2: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 0.25 s."><span class="lab">Program 2</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i><i class="tick" style="left:53.27%"></i><i class="tick" style="left:59.80%"></i><i class="tick" style="left:66.33%"></i><i class="tick" style="left:72.87%"></i><i class="tick" style="left:79.40%"></i><i class="tick" style="left:85.93%"></i><i class="tick" style="left:92.47%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16/16</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Program 3: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 1.0 s."><span class="lab">Program 3</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i><i class="tick" style="left:53.27%"></i><i class="tick" style="left:59.80%"></i><i class="tick" style="left:66.33%"></i><i class="tick" style="left:72.87%"></i><i class="tick" style="left:79.40%"></i><i class="tick" style="left:85.93%"></i><i class="tick" style="left:92.47%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16/16</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Program 4: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 1.0 s."><span class="lab">Program 4</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i><i class="tick" style="left:53.27%"></i><i class="tick" style="left:59.80%"></i><i class="tick" style="left:66.33%"></i><i class="tick" style="left:72.87%"></i><i class="tick" style="left:79.40%"></i><i class="tick" style="left:85.93%"></i><i class="tick" style="left:92.47%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16/16</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Program 5: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 0.77 s."><span class="lab">Program 5</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i><i class="tick" style="left:53.27%"></i><i class="tick" style="left:59.80%"></i><i class="tick" style="left:66.33%"></i><i class="tick" style="left:72.87%"></i><i class="tick" style="left:79.40%"></i><i class="tick" style="left:85.93%"></i><i class="tick" style="left:92.47%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16/16</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Program 6: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 1.2 s."><span class="lab">Program 6</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i><i class="tick" style="left:53.27%"></i><i class="tick" style="left:59.80%"></i><i class="tick" style="left:66.33%"></i><i class="tick" style="left:72.87%"></i><i class="tick" style="left:79.40%"></i><i class="tick" style="left:85.93%"></i><i class="tick" style="left:92.47%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16/16</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Program 7: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 1.5 s."><span class="lab">Program 7</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i><i class="tick" style="left:53.27%"></i><i class="tick" style="left:59.80%"></i><i class="tick" style="left:66.33%"></i><i class="tick" style="left:72.87%"></i><i class="tick" style="left:79.40%"></i><i class="tick" style="left:85.93%"></i><i class="tick" style="left:92.47%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16/16</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Program 8: I cancelled this one after 8 tokens on purpose. All 8 matched. Its first turn came back after 1.6 s."><span class="lab">Program 8</span><span class="plot"><i class="tick" style="left:1.00%"></i><i class="tick" style="left:7.53%"></i><i class="tick" style="left:14.07%"></i><i class="tick" style="left:20.60%"></i><i class="tick" style="left:27.13%"></i><i class="tick" style="left:33.67%"></i><i class="tick" style="left:40.20%"></i><i class="tick" style="left:46.73%"></i></span><span class="val">8/8</span></button>
+</div>
+<p class="key"><span class="k-tick"><i class="tick"></i>A token that matched</span></p>
+<p class="read" aria-live="polite">Program 1: all 16 tokens matched the ones it gets when it runs alone. Its first turn came back after 0.50 s.</p>
+<p class="cap">One run, LFM3, A18 Pro, 8 December 2026. Eight separate programs with a 6-token prompt each, paused and resumed along the way. I stopped the eighth early to check that a cancelled program doesn’t upset the rest.</p>
+</figure>
+</section>
+
+<section class="split" aria-labelledby="saved">
+<div>
+<h3 id="saved">A saved conversation picks up exactly where it stopped</h3>
+<p>One program on my MacBook started a conversation, saved it over the network to my Linux machine and exited. A new program loaded it back in 60 ms and carried on, and all 39 tokens match a run that never stopped.</p>
+<p>It’s a very short conversation, so this shows that nothing gets lost and not how fast a long one would load. <a href="/notes/native-backend/#saved">N/006</a> has the details.</p>
+</div>
+<figure class="fig chart long">
+<figcaption>One conversation, stopped after 23 tokens and picked up by another program</figcaption>
+<div class="score"><p><b class="stat">39 of 39</b> tokens the same</p></div>
+<div class="rows">
+<button type="button" class="row" aria-pressed="false" data-read="The comparison run: an 8-token prompt and 31 more tokens, written in one go."><span class="lab">Never stopped</span><span class="plot"><i class="tick cpu" style="left:1.00%"></i><i class="tick cpu" style="left:3.58%"></i><i class="tick cpu" style="left:6.16%"></i><i class="tick cpu" style="left:8.74%"></i><i class="tick cpu" style="left:11.32%"></i><i class="tick cpu" style="left:13.89%"></i><i class="tick cpu" style="left:16.47%"></i><i class="tick cpu" style="left:19.05%"></i><i class="tick" style="left:21.63%"></i><i class="tick" style="left:24.21%"></i><i class="tick" style="left:26.79%"></i><i class="tick" style="left:29.37%"></i><i class="tick" style="left:31.95%"></i><i class="tick" style="left:34.53%"></i><i class="tick" style="left:37.11%"></i><i class="tick" style="left:39.68%"></i><i class="tick" style="left:42.26%"></i><i class="tick" style="left:44.84%"></i><i class="tick" style="left:47.42%"></i><i class="tick" style="left:50.00%"></i><i class="tick" style="left:52.58%"></i><i class="tick" style="left:55.16%"></i><i class="tick" style="left:57.74%"></i><i class="tick" style="left:60.32%"></i><i class="tick" style="left:62.89%"></i><i class="tick" style="left:65.47%"></i><i class="tick" style="left:68.05%"></i><i class="tick" style="left:70.63%"></i><i class="tick" style="left:73.21%"></i><i class="tick" style="left:75.79%"></i><i class="tick" style="left:78.37%"></i><i class="tick" style="left:80.95%"></i><i class="tick" style="left:83.53%"></i><i class="tick" style="left:86.11%"></i><i class="tick" style="left:88.68%"></i><i class="tick" style="left:91.26%"></i><i class="tick" style="left:93.84%"></i><i class="tick" style="left:96.42%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">39</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="The first program stopped at 23 tokens, saved the conversation to my Linux machine and exited."><span class="lab">First program</span><span class="plot"><i class="tick cpu" style="left:1.00%"></i><i class="tick cpu" style="left:3.58%"></i><i class="tick cpu" style="left:6.16%"></i><i class="tick cpu" style="left:8.74%"></i><i class="tick cpu" style="left:11.32%"></i><i class="tick cpu" style="left:13.89%"></i><i class="tick cpu" style="left:16.47%"></i><i class="tick cpu" style="left:19.05%"></i><i class="tick" style="left:21.63%"></i><i class="tick" style="left:24.21%"></i><i class="tick" style="left:26.79%"></i><i class="tick" style="left:29.37%"></i><i class="tick" style="left:31.95%"></i><i class="tick" style="left:34.53%"></i><i class="tick" style="left:37.11%"></i><i class="tick" style="left:39.68%"></i><i class="tick" style="left:42.26%"></i><i class="tick" style="left:44.84%"></i><i class="tick" style="left:47.42%"></i><i class="tick" style="left:50.00%"></i><i class="tick" style="left:52.58%"></i><i class="tick" style="left:55.16%"></i><i class="tick" style="left:57.74%"></i><i class="limit" style="left:59.03%"></i></span><span class="val">23</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="A new program loaded the 23 tokens back in 60 ms and wrote the next 16. All 39 match the run that never stopped."><span class="lab">Second program</span><span class="plot"><i class="limit" style="left:59.03%"></i><i class="tick" style="left:60.32%"></i><i class="tick" style="left:62.89%"></i><i class="tick" style="left:65.47%"></i><i class="tick" style="left:68.05%"></i><i class="tick" style="left:70.63%"></i><i class="tick" style="left:73.21%"></i><i class="tick" style="left:75.79%"></i><i class="tick" style="left:78.37%"></i><i class="tick" style="left:80.95%"></i><i class="tick" style="left:83.53%"></i><i class="tick" style="left:86.11%"></i><i class="tick" style="left:88.68%"></i><i class="tick" style="left:91.26%"></i><i class="tick" style="left:93.84%"></i><i class="tick" style="left:96.42%"></i><i class="tick" style="left:99.00%"></i></span><span class="val">16</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:1.00%">1</span><span style="left:57.74%">23</span><span style="left:99.00%">39</span></span></div>
+<p class="key"><span class="k-tick"><i class="tick cpu"></i>Prompt</span><span class="k-tick"><i class="tick"></i>Written by the model</span></p>
+<p class="read" aria-live="polite">A new program loaded the 23 tokens back in 60 ms and wrote the next 16. All 39 match the run that never stopped.</p>
+<p class="cap">LFM3 with 256 context, A18 Pro, 7 December 2026. Two runs gave the same result. Both programs ran on the MacBook, and the Linux machine only stored the conversation.</p>
 </figure>
 </section>
 
@@ -281,7 +363,7 @@
 <li><a href="/notes/decode-regimes/"><span class="id">N/003</span><div><h3>The 57.3 tok/s ceiling was wrong</h3><p>Batch sweeps, the fixed cost of a dispatch and a bandwidth theory the measurements ruled out.</p></div><span class="tags">A18 Pro, Decode</span></a></li>
 <li><a href="/notes/lfm-chain/"><span class="id">N/004</span><div><h3>LFM2.5 fails parity once its layers are chained</h3><p>The LFM2.5-1.2B layer slices meet a strict ANE parity gate, but the 16-layer chain and token logits miss it.</p></div><span class="tags">LFM2.5, Parity, Negative</span></a></li>
 <li><a href="/notes/graft-costs/"><span class="id">N/005</span><div><h3>What two Core ML grafts cost</h3><p>Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, so it has to earn that back through accepted drafts.</p></div><span class="tags">Placement, Dispatch, Grafts</span></a></li>
-<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h3>Running LFM3 without Core ML</h3><p>I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
+<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h3>Running LFM3 without Core ML</h3><p>I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context, up to 2.4 times faster at 32,768 tokens.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
 <li><a href="/notes/neural-engine-rounding/"><span class="id">N/007</span><div><h3>Matching the Neural Engine bit for bit</h3><p>A CPU emulator that matched the chip on 38 million held-out values, and a compiler bug that returns answers up to 256 times too large without an error.</p></div><span class="tags">LFM3, Emulator, Compiler bug</span></a></li>
 </ul>
 </section>
