@@ -150,7 +150,7 @@
       "title": "Running LFM3 without Core ML",
       "observation": "Research note",
       "value": "ANEC, A18 Pro, Decode",
-      "limitation": "I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context.",
+      "limitation": "I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context, up to 2.4 times faster at 32,768 tokens.",
       "url": "/notes/native-backend/",
       "source": "Public note N/006",
       "tag": "ANEC, A18 Pro, Decode"
