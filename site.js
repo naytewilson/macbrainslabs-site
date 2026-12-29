@@ -192,6 +192,45 @@
   }
 
 
+  // One column per layer, one dash for every 50,000 values compared.
+  for (const fig of document.querySelectorAll('.sky')) {
+    const host = fig.querySelector('.towers');
+    const cols = [...host.querySelectorAll('i')];
+    const values = cols.map((c) => Number(c.dataset.v));
+    const read = fig.querySelector('.read');
+    const art = surface(host, (s) => {
+      const across = s.w / cols.length;
+      const wide = across >= 27 ? 2 : 1;
+      const rows = Math.ceil(Math.max(...values) / 50000 / wide - 0.05);
+      const down = s.h / rows;
+      const step = wide === 2 ? across * 0.37 : across;
+      const len = wide === 2 ? step - 4.5 : across - 5;
+      s.width = Math.min(3, down * 0.52);
+      const marks = [];
+      values.forEach((v, n) => {
+        const dashes = v / 50000;
+        for (let d = 0; d < dashes - 0.15; d++) {
+          const part = Math.min(1, dashes - d);
+          const left = across * (n + 0.5) + ((d % wide) - (wide - 1) / 2) * step - len / 2;
+          marks.push({ x: left + (len * part) / 2, y: s.h - (Math.floor(d / wide) + 0.5) * down, len: Math.max(0.1, len * part), kind: 3, row: n });
+        }
+      });
+      return marks;
+    });
+    if (!art) continue;
+    let on = -1;
+    const pick = (e) => {
+      const r = host.getBoundingClientRect();
+      const n = Math.max(0, Math.min(cols.length - 1, Math.floor(((e.clientX - r.left) / r.width) * cols.length)));
+      if (n === on) return;
+      on = n;
+      art.hold(n);
+      say(read, cols[n].dataset.name + ': ' + values[n].toLocaleString('en-US') + ' values compared, 0 mismatches.');
+    };
+    host.addEventListener('pointermove', pick, { passive: true });
+    host.addEventListener('pointerdown', pick, { passive: true });
+  }
+
   // Headings and rules catch the light once, as they arrive.
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('in'); }

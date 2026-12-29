@@ -72,6 +72,8 @@ button.row[aria-pressed=true]{background:var(--board-2);color:var(--silk)}
 .dot{top:calc(50% - 8px);width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--silk);transition:transform .25s var(--ease)}
 .dot.cpu{background:var(--board);border:3px solid var(--silk-2)}
 .miss .dot.miss{width:21px;height:21px;top:calc(50% - 10.5px);margin-left:-10.5px;background:conic-gradient(from 20deg,var(--light),#6ecdff)}
+.dot.lit{background:conic-gradient(from 20deg,var(--light),#6ecdff)}
+.limit{top:-12px;bottom:-12px;width:3px;margin-left:-1.5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='11.5'%3E%3Crect y='1.4' width='3' height='8.7' rx='1.5' fill='%23767e7a'/%3E%3C/svg%3E") 0 0/3px 11.5px}
 .row[aria-pressed=true] .dot,.row:hover .dot{transform:scale(1.2)}
 .tick{top:0;width:4px;height:100%;margin-left:-2px;border-radius:2px;background:var(--silk)}
 .tick.cpu{background:#767e7a}
@@ -89,6 +91,26 @@ button.row[aria-pressed=true]{background:var(--board-2);color:var(--silk)}
 .key .bar{width:24px;height:8px;top:6px}
 .read{font-size:15px;line-height:1.5;margin:13px 0 0;min-height:4.5em}
 .strip{margin-top:34px}
+
+/* A column per layer, one dash per 50,000 values, and a count of misses under each */
+.score{display:flex;flex-wrap:wrap;gap:8px 55px;margin:0 0 34px}
+.score p{margin:0;font-size:17px;line-height:1.3;color:var(--silk-2)}
+.score b{display:block;font-weight:700;font-size:clamp(44px,6.2vw,89px);line-height:1;letter-spacing:-.035em;color:var(--silk);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.score .none{width:max-content;background:linear-gradient(120deg,#6ecdff,#c4ff9a,#ffc25c,#ff6ea5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.towers{position:relative;display:grid;grid-template-columns:repeat(25,1fr);align-items:end;height:298px;touch-action:pan-y}
+.towers i{display:block;margin:0 17%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Crect x='1' y='2' width='10' height='3' rx='1.5' fill='%23f1f4ec'/%3E%3C/svg%3E") 0 100%/12px 7px}
+.towers.drawn i{background:none}
+.towers .marks{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.zeros{display:grid;grid-template-columns:repeat(25,1fr);margin-top:13px;padding-top:13px;background:linear-gradient(var(--mark),var(--mark)) 0 0/100% 1px no-repeat;font:500 15px/1 var(--mono);font-stretch:80%;text-align:center;color:var(--silk)}
+.floors{position:relative;height:13px;margin-top:13px;font:400 12px/1 var(--mono);font-stretch:80%;color:var(--silk-2)}
+.floors span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.floors span:first-child{transform:none;left:0!important}
+.floors span:last-child{transform:translateX(-100%);left:100%!important}
+.sky .key{margin-top:21px}
+.sky .read{min-height:1.5em}
+.key .mark{width:14px;height:3px;border-radius:2px;top:9px;background:var(--silk)}
+.key .k-zero{padding-left:18px}
+.key .k-zero i{top:3px;font:500 14px/1 var(--mono);font-style:normal;font-stretch:80%;color:var(--silk)}
 
 /* Lists of notes and records */
 .notes{list-style:none;margin:0;padding:0}
@@ -278,6 +300,13 @@ pre{margin-left:-21px;margin-right:-21px}
 .long .row{grid-template-columns:1fr 66px;gap:5px 10px;padding-top:10px;padding-bottom:10px}
 .long .lab{grid-column:1/-1}
 .long .gated .plot:after{top:-3px;bottom:-3px}
+.score{gap:21px}
+.sky .read{min-height:3em}
+.towers{height:286px}
+.zeros{font-size:12px}
+.long .axis{grid-template-columns:1fr 66px;gap:10px}
+.long .axis .plot{grid-column:1}
+.long .limit{top:0;bottom:0}
 .note-list{padding-bottom:89px}
 .article .notes a{grid-template-columns:1fr}
 .article .notes .tags{grid-column:1}
