@@ -2,6 +2,7 @@
 // Dependency-free regression check for the custom-domain static research site.
 import fs from 'node:fs';
 import path from 'node:path';
+import { stamp, unstamp } from './stamp-assets.mjs';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { assertCenteredBrandIcons } from './assert-brand-icons.mjs';
@@ -216,7 +217,7 @@ check('home media is local, silent, player-free and still under reduced motion',
   for (const m of html.matchAll(/\s(?:src|srcset|poster)="([^"]+)"/g)) {
     for (const u of m[1].split(',').map(x => x.trim().split(/\s+/)[0])) {
       assert.ok(u.startsWith('/') && !u.startsWith('//'), `non-local media ${u}`);
-      assert.ok(fs.existsSync(path.join(root, u)), `missing ${u}`);
+      assert.ok(fs.existsSync(path.join(root, u.split('?')[0])), `missing ${u}`);
     }
   }
   assert.ok(!/<(audio|iframe)\b/.test(html), 'home must not embed audio or frames');
@@ -361,7 +362,7 @@ check('404 page is noindex, unlisted and self-contained', () => {
   assert.ok(html.includes('<meta name="robots" content="noindex">'));
   assert.ok(html.includes('<main id="main">') && html.includes('aria-label="Main navigation"'));
   assert.ok(html.includes('href="mailto:research@macbrainslabs.org"'));
-  for (const m of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) assert.ok(fs.existsSync(fileFor(m[1].split('#')[0])), `${m[1]} unresolved`);
+  for (const m of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) assert.ok(fs.existsSync(fileFor(m[1].split(/[?#]/)[0])), `${m[1]} unresolved`);
   assert.ok(!read('/sitemap.xml').includes('404'));
   for (const r of pages) assert.ok(!read(r).includes('name="robots"'), `${r} has a robots meta`);
 });
@@ -782,7 +783,9 @@ check('pages load only the shared light, home and explorer scripts, deferred and
     }
   }
   for (const f of [...htmlFiles(root)]) {
-    const s = fs.readFileSync(f, 'utf8');
+    const page = fs.readFileSync(f, 'utf8');
+    assert.equal(stamp(page), page, `${path.relative(root, f)}: styles or scripts have an old address; run node scripts/stamp-assets.mjs`);
+    const s = unstamp(page);
     for (const m of s.matchAll(/<script\b([^>]*)>/gi)) assert.ok(/type="application\/ld\+json"/i.test(m[1]) || ['src="/field.js" defer', 'src="/site.js" defer'].includes(m[1].trim()) || ((path.relative(root, f) === 'index.html' && m[1].trim() === 'src="/home.js" defer') || (path.relative(root, f) === 'research/explore/index.html' && m[1].trim() === 'src="/explore.js" defer')), `${f}: <script> must be JSON-LD or an approved scoped deferred script`);
     assert.ok(!/javascript:/i.test(s), `${f}: javascript: URL present`);
     for (const m of s.matchAll(/<[^>]*\s(on[a-z][a-z]*)\s*=/gi)) throw new Error(`${f}: inline event handler (${m[1]})`);

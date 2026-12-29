@@ -42,6 +42,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { pkgPassCriterion } from './package-pass-criteria.mjs';
+import { stamp } from './stamp-assets.mjs';
 
 const BASE = 'https://macbrainslabs.org';
 const RELEASES_REPO = 'macbrainslabs/ane-research-records';
@@ -1719,7 +1720,7 @@ export function renderFeedPage(data) {
   const checkCount = ['Six', 'Seven', 'Eight', 'Nine'][Number(hasAne) + Number(hasDiag) + Number(hasPkg)];
   const generated = data.generated_at;
   const newest = data.records[0];
-  return `<!DOCTYPE html>
+  return stamp(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1850,7 +1851,7 @@ ${records}
 </div>
 </footer>
 </body>
-</html>`;
+</html>`);
 }
 
 export function renderIndexBlock(data) {

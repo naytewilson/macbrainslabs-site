@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {socialPathForRoute} from './social-path.mjs';
 import {seriesDataset} from './series-ld.mjs';
+import { stamp } from './stamp-assets.mjs';
 
 const [recordsRepo, siteRepo, tag, versionDoi] = process.argv.slice(2);
 if (!recordsRepo || !siteRepo || !/^ane-record-[0-9a-f]{24}$/.test(tag ?? '')) throw new Error('usage: node gen-page.mjs <records-repo> <site-repo> <tag> [versionDoi]');
@@ -86,7 +87,7 @@ const ld = {
       keywords: ['Apple Neural Engine', 'Core ML', 'LFM3'] }
   ]
 };
-const html = `<!DOCTYPE html>
+const html = stamp(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -215,7 +216,7 @@ ${fileRows}
 </footer>
 </body>
 </html>
-`;
+`);
 const out = path.join(siteRepo, 'research/records', tag, 'index.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
