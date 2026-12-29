@@ -7,6 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {socialPathForRoute} from './social-path.mjs';
 import {seriesDataset} from './series-ld.mjs';
+import { stamp } from './stamp-assets.mjs';
 import {pkgPassCriterion} from './package-pass-criteria.mjs';
 
 const [recordsRepo, siteRepo, tag, versionDoi] = process.argv.slice(2);
@@ -136,7 +137,7 @@ const ld = {
       keywords: COPY.keywords }
   ]
 };
-const html = `<!DOCTYPE html>
+const html = stamp(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -267,7 +268,7 @@ ${fileRows}
 </footer>
 </body>
 </html>
-`;
+`);
 const out = path.join(siteRepo, 'research/records', tag, 'index.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);

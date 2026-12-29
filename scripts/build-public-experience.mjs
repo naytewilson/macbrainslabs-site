@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { socialPathForRoute } from './social-path.mjs';
+import { stamp, unstamp } from './stamp-assets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
@@ -97,7 +98,7 @@ function buildCatalog() {
 }
 
 function documentShell(route, title, description, contents, script = '') {
-  const template = read('notes/index.html');
+  const template = unstamp(read('notes/index.html'));
   const start = template.indexOf('<main id="main">');
   const end = template.indexOf('</main>', start) + '</main>'.length;
   assert.ok(start > -1 && end > start, 'canonical site shell unavailable');
@@ -119,7 +120,7 @@ function documentShell(route, title, description, contents, script = '') {
   sub('<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/styles.css">\n<link rel="stylesheet" href="/experience.css">' + (script ? '\n<script src="' + script + '" defer></script>' : ''));
   before = before.replace('aria-current="page">Notes</a>', '>Notes</a>');
   before = before.replace('"name": "Notes"', '"name": "' + (route === '/start/' ? 'Start here' : 'Evidence explorer') + '"').replace('"item": "https://macbrainslabs.org/notes/"', '"item": "https://macbrainslabs.org' + route + '"');
-  return before + '<main id="main">\n' + contents + '\n</main>' + after;
+  return stamp(before + '<main id="main">\n' + contents + '\n</main>' + after);
 }
 
 function explorer(catalog) {
