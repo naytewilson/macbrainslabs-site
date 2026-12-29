@@ -113,7 +113,7 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) { canvas.remove(); return null; }
     host.classList.add('drawn');
-    const s = { t: 0, T: still ? 9 : 0, w: 0, h: 0, width: 3, held: -1, hold: 0, pointer: { x: 0, y: 0, on: 0 } };
+    const s = { t: 0, T: still ? 9 : 0, w: 0, h: 0, width: 3, held: -1, was: -1, hold: 0, pointer: { x: 0, y: 0, on: 0 } };
     let marks = [];
     let ratio = 1;
     let want = 0;
@@ -156,18 +156,35 @@
     new ResizeObserver(fit).observe(host);
     fit();
     return {
-      hold(row) { s.held = row; s.hold = still ? 1 : 0; if (still) paint(); },
+      hold(row) { if (row === s.held) return; s.was = s.held; s.held = row; s.hold = still ? 1 : 0; if (still) paint(); },
       again() { if (!still) s.T = 0.35; fit(); },
     };
   }
 
-  const barMarks = (rows) => (s, base) => {
+  // Everything a chart can be drawn with. The canvas draws all of it, so every chart gets the same
+  // light; check-site.mjs fails if a chart uses a shape that isn't here.
+  const SHAPES = ['bar', 'link', 'dot', 'tick', 'limit'];
+  const rowMarks = (rows) => (s, base) => {
     const marks = [];
     s.width = 3;
+    // A line across the rows, in short upright dashes 11.5 apart.
+    const line = (x, top, height, strength, n) => { for (let y = top; y < top + height - 2; y += 11.5) { const long = Math.min(8.7, top + height - y); marks.push({ x, y: y + 1.4 + long / 2, len: Math.max(0.1, long - 3), kind: 0, up: true, wide: 3, base: strength, row: n }); } };
     rows.forEach((row, n) => {
-      const plot = row.querySelector('.plot').getBoundingClientRect();
+      const box = row.querySelector('.plot');
+      const plot = box.getBoundingClientRect();
+      const left = plot.left - base.left;
+      const top = plot.top - base.top;
+      const at = (el) => left + (parseFloat(el.style.left || 0) / 100) * plot.width;
+      if (row.closest('.gated')) {
+        const gate = getComputedStyle(box, '::after');
+        const over = parseFloat(gate.top) || 0;
+        line(left + (parseFloat(getComputedStyle(row).getPropertyValue('--gate')) / 100) * plot.width, top + over, plot.height - over * 2, row.closest('.zero') ? 0.7 : 1, n);
+      }
+      for (const el of row.querySelectorAll('.limit')) line(at(el), top + el.offsetTop, el.offsetHeight, 0.5, n);
+      for (const el of row.querySelectorAll('.tick')) marks.push({ x: at(el), y: top + plot.height / 2, len: plot.height - 4, kind: 0, up: true, wide: 4, base: el.classList.contains('cpu') ? 0.5 : 1, row: n });
+      for (const el of row.querySelectorAll('.dot')) marks.push({ x: at(el), y: top + plot.height / 2, r: el.offsetWidth / 2, ring: el.classList.contains('cpu'), kind: el.classList.contains('miss') || el.classList.contains('lit') ? 1 : 0, len: 0, row: n });
       for (const el of row.querySelectorAll('.bar, .link')) {
-        const x0 = plot.left - base.left + (parseFloat(el.style.left || 0) / 100) * plot.width;
+        const x0 = at(el);
         const x1 = x0 + (parseFloat(el.style.width) / 100) * plot.width;
         const mid = plot.top - base.top + plot.height / 2;
         const kind = el.classList.contains('lit') ? 1 : el.classList.contains('link') || el.classList.contains('open') ? 2 : 0;
@@ -177,6 +194,8 @@
           // Whole dashes, then one cut to the exact value.
           for (let x = x0; x < x1 - 2; x += 12) { const end = Math.min(x + 9.4, x1); marks.push({ x: (x + end) / 2, y: mid + dy, len: Math.max(0.1, end - x - 3), kind, row: n }); }
         }
+        // A bar ends in one upright dash at its exact value.
+        if (el.classList.contains('bar')) marks.push({ x: el.classList.contains('neg') ? x0 + 1.5 : x1 - 1.5, y: mid, len: plot.height - 3, kind: 0, up: true, wide: 3, base: el.classList.contains('open') ? 0.5 : 1, row: n });
       }
     });
     return marks;
@@ -185,7 +204,9 @@
     const all = [...fig.querySelectorAll('.row')];
     const buttons = all.filter((row) => row.tagName === 'BUTTON');
     const read = fig.querySelector('.read');
-    const art = fig.querySelector('.bar, .link') ? surface(fig.querySelector('.rows'), barMarks(all)) : null;
+    const host = fig.querySelector('.rows');
+    const art = SHAPES.some((shape) => host.querySelector('.' + shape)) ? surface(host, rowMarks(all)) : null;
+    if (art) host.classList.add('inked');
     const lit = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
     if (art) art.hold(lit);
     buttons.forEach((b, n) => b.addEventListener('click', () => { press(buttons, b); say(read, b.dataset.read); if (art) art.hold(n); }));
@@ -198,6 +219,7 @@
     const cols = [...host.querySelectorAll('i')];
     const values = cols.map((c) => Number(c.dataset.v));
     const read = fig.querySelector('.read');
+    const zeros = fig.querySelectorAll('.zeros span');
     const art = surface(host, (s) => {
       const across = s.w / cols.length;
       const wide = across >= 27 ? 2 : 1;
@@ -225,17 +247,20 @@
       if (n === on) return;
       on = n;
       art.hold(n);
+      zeros.forEach((z, i) => z.classList.toggle('on', i === n));
       say(read, cols[n].dataset.name + ': ' + values[n].toLocaleString('en-US') + ' values compared, 0 mismatches.');
     };
     host.addEventListener('pointermove', pick, { passive: true });
     host.addEventListener('pointerdown', pick, { passive: true });
   }
 
-  // Headings and rules catch the light once, as they arrive.
+  // Headings and rules catch the light once, as they arrive. The large numbers catch it again as
+  // often as the charts do, and whenever they are touched.
   const seen = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('in'); }
   }, { rootMargin: '0px 0px -12% 0px' });
-  for (const el of document.querySelectorAll('main h2, main h3, .notes li')) seen.observe(el);
+  for (const el of document.querySelectorAll('main h2, main h3, .notes li, .stat')) seen.observe(el);
+  for (const el of document.querySelectorAll('.stat')) for (const t of ['pointerenter', 'pointerdown']) el.addEventListener(t, () => { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }, { passive: true });
 
   // The light at the top of the inner pages, and at the foot of every page.
   const head = document.querySelector('.page-head');

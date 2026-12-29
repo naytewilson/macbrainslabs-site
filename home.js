@@ -132,7 +132,7 @@ window.notchTime = () => 4;
   shine(hero, {
     // The rings share a centre with the dog: the golden point on a wide screen (see home.css).
     centre: ({ width: w, height: h }) => (w > 820 ? { x: w * 0.618, y: h * 0.382 } : { x: w / 2, y: 104 + 369 * Math.min((h * 0.618 - 112) / 1031, (w / 2 - 8) / 446) }),
-    calm: () => [...lines(hero.querySelector('h1')), ...[...document.querySelectorAll('.top .name, .top nav')].map((el) => el.getBoundingClientRect())],
+    calm: () => [...lines(hero.querySelector('h1')), ...lines(hero.querySelector('.first'), true), ...[...document.querySelectorAll('.top .name, .top nav')].map((el) => el.getBoundingClientRect())],
     each: (base, s) => {
       const f = film.getBoundingClientRect();
       const time = window.notchTime();

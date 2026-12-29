@@ -788,6 +788,31 @@ check('pages load only the shared light, home and explorer scripts, deferred and
     for (const m of s.matchAll(/<[^>]*\s(on[a-z][a-z]*)\s*=/gi)) throw new Error(`${f}: inline event handler (${m[1]})`);
   }
 });
+check('every chart gets the light: its figure and every shape it draws are ones the scripts put on a canvas', () => {
+  const site = fs.readFileSync(path.join(root, 'site.js'), 'utf8');
+  const shapes = JSON.parse(site.match(/const SHAPES = (\[[^\]]+\]);/)[1].replaceAll("'", '"'));
+  for (const shape of shapes) assert.ok(new RegExp(`querySelectorAll\\('[^']*\\.${shape}\\b`).test(site), `site.js lists .${shape} but never draws it`);
+  let charts = 0;
+  for (const route of pages) {
+    const html = fs.readFileSync(fileFor(route), 'utf8');
+    for (const m of html.matchAll(/<figure class="([^"]*)"[^>]*>([\s\S]*?)<\/figure>/g)) {
+      const kinds = m[1].split(' ');
+      if (!kinds.includes('fig')) { assert.ok(!/class="(?:plot|towers|ledger-draw)"/.test(m[2]), `${route}: a chart outside a .fig figure gets no light`); continue; }
+      charts++;
+      const title = (m[2].match(/<figcaption>([^<]*)/) || [])[1];
+      if (kinds.includes('sky')) assert.ok(/class="towers"/.test(m[2]) && /<i [^>]*data-v="\d+"/.test(m[2]), `${route}: "${title}" has no columns to light`);
+      else if (kinds.includes('ledger-figure')) assert.ok(/class="ledger-draw"/.test(m[2]), `${route}: the ledger has nothing to light`);
+      else {
+        assert.ok(kinds.includes('chart') && /class="rows[ "]/.test(m[2]), `${route}: "${title}" is not a chart the scripts know, so it gets no light`);
+        const used = [...m[2].slice(m[2].search(/class="rows[ "]/), m[2].search(/class="(?:axis|key|read)"/)).matchAll(/<i class="([a-z]+)/g)].map((i) => i[1]);
+        assert.ok(used.length, `${route}: "${title}" draws nothing`);
+        for (const shape of used) assert.ok(shapes.includes(shape), `${route}: "${title}" uses .${shape}, which site.js doesn't light`);
+      }
+    }
+    assert.equal((html.match(/class="score"/g) || []).length, (html.match(/<p><b class="stat">/g) || []).length, `${route}: a large number gets no light`);
+  }
+  assert.ok(charts >= 13, `only ${charts} charts found`);
+});
 if (process.argv.includes('--live')) {
   const all = [...pages, ...assets];
   for (const route of all) {

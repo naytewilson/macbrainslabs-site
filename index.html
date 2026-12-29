@@ -86,22 +86,114 @@
 </figure>
 <div class="hero-copy">
 <h1>I build language models for the Neural Engine in my MacBook.</h1>
-</div>
-</div>
-
-<div class="band">
-<canvas class="light" aria-hidden="true"></canvas>
-<div class="wrap intro">
-<p class="lit">I’m Nayte Wilson, and this is where I write up how it goes. MacBrains Labs is my independent research notebook on Apple Silicon: how programs get compiled, where the work gets assigned and what the results can actually back up.</p>
-<p>If the Neural Engine is new to you, the <a href="/start/">one-minute guide</a> explains the terms. The dog is Notch.</p>
+<p class="first"><a href="#exact"><span><b class="stat">38,486,016</b> values checked against the chip</span> <span><b class="stat none">0</b> mismatches</span></a></p>
 </div>
 </div>
 
 <div class="wrap results">
-<div class="split open-results">
+<section class="split first-result" aria-labelledby="exact">
+<div>
 <h2 id="research">What I’ve found so far</h2>
-<p>Most of my work is checking three things about a model: where the compiler puts it, whether its output is right and how fast it runs. Each one needs its own test. A model can be assigned entirely to the Neural Engine and still get the math wrong.</p>
+<h3 id="exact">My emulator matches the Neural Engine bit for bit</h3>
+<p>The Neural Engine rounds differently from a CPU. I worked out its rules and built an emulator of LFM3 that follows them. On text it was never tuned on, it matched the chip on 38,486,016 values with no mismatches.</p>
+<p>That lets me tell a rounding difference from a real bug, for this model on this chip. <a href="/notes/neural-engine-rounding/">N/007</a> has the details and the limits.</p>
 </div>
+<figure class="fig sky">
+<figcaption>My emulator against the real Neural Engine, on text it was never tuned on</figcaption>
+<div class="score"><p><b class="stat">38,486,016</b> values compared</p><p><b class="stat none">0</b> mismatches</p></div>
+<div role="img" aria-label="38,486,016 values compared across 24 layers and the output head, with 0 mismatches in every one.">
+<div class="towers"><i style="height:3.12%" data-v="131072" data-name="Layer 0"></i><i style="height:3.12%" data-v="131072" data-name="Layer 1"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 2"></i><i style="height:3.12%" data-v="131072" data-name="Layer 3"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 4"></i><i style="height:3.12%" data-v="131072" data-name="Layer 5"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 6"></i><i style="height:3.12%" data-v="131072" data-name="Layer 7"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 8"></i><i style="height:3.12%" data-v="131072" data-name="Layer 9"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 10"></i><i style="height:3.12%" data-v="131072" data-name="Layer 11"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 12"></i><i style="height:3.12%" data-v="131072" data-name="Layer 13"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 14"></i><i style="height:3.12%" data-v="131072" data-name="Layer 15"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 16"></i><i style="height:3.12%" data-v="131072" data-name="Layer 17"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 18"></i><i style="height:3.12%" data-v="131072" data-name="Layer 19"></i><i style="height:50.10%" data-v="2105344" data-name="Layer 20"></i><i style="height:3.12%" data-v="131072" data-name="Layer 21"></i><i style="height:100.00%" data-v="4202496" data-name="Layer 22"></i><i style="height:3.12%" data-v="131072" data-name="Layer 23"></i><i style="height:24.76%" data-v="1040384" data-name="Output head"></i></div>
+<div class="zeros" aria-hidden="true"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></div>
+<div class="floors" aria-hidden="true"><span style="left:2%">Layer 0</span><span style="left:26%">6</span><span style="left:50%">12</span><span style="left:74%">18</span><span style="left:98%">Head</span></div>
+</div>
+<p class="key"><span class="k-dash"><i class="mark"></i>50,000 values that matched exactly</span><span class="k-zero"><i>0</i>Values that differed</span></p>
+<p class="read" aria-live="polite">Every layer came back with 0 mismatches. Touch a column to see its count.</p>
+<p class="cap">A18 Pro, macOS 27.3.1 (26C91), direct driver, 28 December 2026. One LFM3 build, C++ source text, 8 positions, 512 context. The tall columns are attention layers. Most of what they return is cached history that passes through unchanged, so the short columns and the head are the harder test.</p>
+</figure>
+</section>
+
+<section class="split" aria-labelledby="ahead">
+<div>
+<h3 id="ahead">Guessing ahead takes JSON from 43.2 to 67.6 tokens per second</h3>
+<p>Something cheap guesses the next few tokens and LFM3 checks them in one step on the Neural Engine. Looking for repeated text already helps everywhere. Adding <a href="https://huggingface.co/Lottolabs/LFM3-1.7B-DFlash-Drafter">Lottolabs’ small neural drafter</a> was fastest on JSON, but it didn’t beat lookup on code or prose.</p>
+<p>The text matches one-token decoding for the first 236 tokens on JSON, 93 on code and 119 on prose, then differs. I haven’t scored its quality. <a href="/notes/native-backend/#drafting">N/006</a> has the rest.</p>
+</div>
+<figure class="fig chart long">
+<figcaption>Tokens per second with the direct driver, with and without guessing ahead</figcaption>
+<div class="rows">
+<button type="button" class="row" aria-pressed="false" data-read="JSON: one token at a time averaged 43.2 tok/s over 4 runs, from 40.3 to 46.5."><span class="lab">JSON, one token</span><span class="plot"><i class="link" style="left:20.60%;width:12.40%"></i><i class="dot cpu" style="left:26.38%"></i></span><span class="val">43.2</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="JSON: guessing by lookup averaged 57.8 tok/s over 4 runs, from 40.8 to 70.3. It ranged that widely across the 4 rounds."><span class="lab">JSON, lookup</span><span class="plot"><i class="link" style="left:21.60%;width:59.00%"></i><i class="dot" style="left:55.68%"></i></span><span class="val">57.8</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="JSON: lookup plus the neural drafter averaged 67.6 tok/s over 4 runs, from 64.3 to 71.6."><span class="lab">JSON, + neural</span><span class="plot"><i class="link" style="left:68.60%;width:14.60%"></i><i class="dot lit" style="left:75.18%"></i></span><span class="val">67.6</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Code: one token at a time averaged 43.1 tok/s over 4 runs, from 35.4 to 46.9."><span class="lab">Code, one token</span><span class="plot"><i class="link" style="left:10.80%;width:23.00%"></i><i class="dot cpu" style="left:26.22%"></i></span><span class="val">43.1</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Code: guessing by lookup averaged 57.0 tok/s over 4 runs, from 53.1 to 60.9."><span class="lab">Code, lookup</span><span class="plot"><i class="link" style="left:46.20%;width:15.60%"></i><i class="dot" style="left:53.92%"></i></span><span class="val">57.0</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Code: lookup plus the neural drafter averaged 52.3 tok/s over 4 runs, from 47.1 to 57.9."><span class="lab">Code, + neural</span><span class="plot"><i class="link" style="left:34.20%;width:21.60%"></i><i class="dot lit" style="left:44.62%"></i></span><span class="val">52.3</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Prose: one token at a time averaged 46.6 tok/s over 4 runs, from 42.1 to 48.7."><span class="lab">Prose, one token</span><span class="plot"><i class="link" style="left:24.20%;width:13.20%"></i><i class="dot cpu" style="left:33.16%"></i></span><span class="val">46.6</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Prose: guessing by lookup averaged 56.7 tok/s over 4 runs, from 55.9 to 58.1."><span class="lab">Prose, lookup</span><span class="plot"><i class="link" style="left:51.80%;width:4.40%"></i><i class="dot" style="left:53.46%"></i></span><span class="val">56.7</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Prose: lookup plus the neural drafter averaged 56.0 tok/s over 4 runs, from 51.7 to 58.5."><span class="lab">Prose, + neural</span><span class="plot"><i class="link" style="left:43.40%;width:13.60%"></i><i class="dot lit" style="left:51.92%"></i></span><span class="val">56.0</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">30</span><span class="far" style="left:20.00%">40</span><span style="left:40.00%">50</span><span class="far" style="left:60.00%">60</span><span style="left:80.00%">70</span></span></div>
+<p class="key"><span><i class="dot cpu"></i>One token at a time</span><span><i class="dot"></i>Lookup</span><span><i class="dot lit"></i>Lookup plus neural drafter</span></p>
+<p class="read" aria-live="polite">JSON: lookup plus the neural drafter averaged 67.6 tok/s over 4 runs, from 64.3 to 71.6.</p>
+<p class="cap">The dot is the mean of 4 runs and the dashes run from the slowest to the fastest. A18 Pro, 2,048 context, 256 tokens per pass, 8 December 2026. The scale starts at 30. In every round the lookup runs came last, so their order wasn’t balanced. The Mac reported a “fair” thermal state during the neural drafter runs.</p>
+</figure>
+</section>
+
+<section class="split" aria-labelledby="bug">
+<div>
+<h3 id="bug">A compiler bug gives answers up to 256 times too large</h3>
+<p>Scale some numbers down by a small constant, square them and take the average, and the Neural Engine can return the wrong answer without an error. It starts at 1/256 on this Mac.</p>
+<p>I found it while checking LFM3, and the cause isn’t proven yet. <a href="/notes/neural-engine-rounding/#bug">How I ran into it</a> is in N/007.</p>
+</div>
+<figure class="fig chart zero">
+<figcaption>How many times too large the answer came back, by scaling constant</figcaption>
+<div class="rows">
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/16, the Neural Engine returned 1.0078 and the exact answer is 1.0074. That’s ordinary rounding."><span class="lab">1/16</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/32, the Neural Engine returned 0.97461 and the exact answer is 0.97425. That’s ordinary rounding."><span class="lab">1/32</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/64, the Neural Engine returned 1.04 and the exact answer is 1.0392. That’s ordinary rounding."><span class="lab">1/64</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="Scaled by 1/128, the Neural Engine returned 1.0215 and the exact answer is 1.0206. That’s ordinary rounding."><span class="lab">1/128</span><span class="plot"><i class="dot" style="left:6.00%"></i></span><span class="val">1×</span></button>
+<button type="button" class="row miss" aria-pressed="true" data-read="Scaled by 1/256, the Neural Engine returned 2.043 and the exact answer is 1.021, so it’s 2 times too large. No error was raised."><span class="lab">1/256</span><span class="plot"><i class="link" style="left:6.00%;width:11.00%"></i><i class="dot miss" style="left:17.00%"></i></span><span class="val">2×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/512, the Neural Engine returned 3.877 and the exact answer is 0.96855, so it’s 4 times too large. No error was raised."><span class="lab">1/512</span><span class="plot"><i class="link" style="left:6.00%;width:22.00%"></i><i class="dot miss" style="left:28.00%"></i></span><span class="val">4×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/1,024, the Neural Engine returned 16.484 and the exact answer is 1.0297, so it’s 16 times too large. No error was raised."><span class="lab">1/1,024</span><span class="plot"><i class="link" style="left:6.00%;width:44.00%"></i><i class="dot miss" style="left:50.00%"></i></span><span class="val">16×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/2,048, the Neural Engine returned 63.094 and the exact answer is 0.98543, so it’s 64 times too large. No error was raised."><span class="lab">1/2,048</span><span class="plot"><i class="link" style="left:6.00%;width:66.00%"></i><i class="dot miss" style="left:72.00%"></i></span><span class="val">64×</span></button>
+<button type="button" class="row miss" aria-pressed="false" data-read="Scaled by 1/4,096, the Neural Engine returned 257.25 and the exact answer is 1.0042, so it’s 256 times too large. No error was raised."><span class="lab">1/4,096</span><span class="plot"><i class="link" style="left:6.00%;width:88.00%"></i><i class="dot miss" style="left:94.00%"></i></span><span class="val">256×</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:6.00%">1×</span><span style="left:28.00%">4×</span><span style="left:50.00%">16×</span><span style="left:72.00%">64×</span><span style="left:94.00%">256×</span></span></div>
+<p class="key"><span><i class="dot"></i>Correct to rounding</span><span><i class="dot lit"></i>Wrong, with no error raised</span></p>
+<p class="read" aria-live="polite">Scaled by 1/256, the Neural Engine returned 2.043 and the exact answer is 1.021, so it’s 2 times too large. No error was raised.</p>
+<p class="cap">A18 Pro, macOS 27.3.1 (26C91), direct driver. One program and one random input of 2,048 values per constant, 28 December 2026. Each step along the scale is 4 times larger. I’ve only tested this macOS build.</p>
+</figure>
+</section>
+
+<section class="split" aria-labelledby="native">
+<div>
+<h3 id="native">Skipping Core ML helps at longer contexts</h3>
+<p>On 5 December 2026 I ran the same compiled LFM3 program through Core ML and through a direct Neural Engine driver. The outputs were identical on every case I ran, and the direct driver’s gain per decode step grew with context, with +10.7% at 1,024 tokens in the one seat-valid run.</p>
+<p>Those are step times, not wall-clock tokens per second. Even the valid run has limits, and Core ML is still my production backend. <a href="/notes/native-backend/">N/006</a> has the details.</p>
+</div>
+<div>
+<figure class="fig chart zero" style="--gate:16.67%">
+<figcaption>Direct driver against Core ML, change in decode-step rate by context length</figcaption>
+<div class="rows gated">
+<button type="button" class="row" aria-pressed="false" data-read="At 256 tokens: 45.21 tok/s direct, 45.96 through Core ML, over 3 pairs of runs. My measurement seat marked it not valid for performance."><span class="lab">256</span><span class="plot"><i class="bar open neg" style="left:10.00%;width:6.67%"></i></span><span class="val">−1.6%</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 512 tokens: 46.03 tok/s direct, 44.48 through Core ML, over 2 pairs. A first pair is left out, and with it the gain reads +18%. My measurement seat marked it not valid for performance."><span class="lab">512</span><span class="plot"><i class="bar open" style="left:16.67%;width:14.58%"></i></span><span class="val">+3.5%</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 1,024 tokens: 43.66 tok/s direct, 40.69 through Core ML, over 3 pairs. My measurement seat marked it not valid for performance."><span class="lab">1,024</span><span class="plot"><i class="bar open" style="left:16.67%;width:30.42%"></i></span><span class="val">+7.3%</span></button>
+<button type="button" class="row" aria-pressed="true" data-read="At 1,024 tokens, the seat-valid run: 43.38 tok/s direct, 39.19 through Core ML, over 5 pairs. The direct driver won all 5."><span class="lab">1,024</span><span class="plot"><i class="bar" style="left:16.67%;width:44.58%"></i></span><span class="val">+10.7%</span></button>
+<button type="button" class="row" aria-pressed="false" data-read="At 2,048 tokens: 27.30 tok/s direct, 23.34 through Core ML, over 4 pairs, on the shipped plan. My measurement seat marked it not valid for performance."><span class="lab">2,048</span><span class="plot"><i class="bar open" style="left:16.67%;width:70.83%"></i></span><span class="val">+17%</span></button>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:16.67%">0</span><span style="left:58.33%">+10%</span><span style="left:100.00%">+20%</span></span></div>
+<p class="key"><span class="k-bar"><i class="bar"></i>Valid for performance</span><span class="k-bar"><i class="bar open"></i>Not valid, because the host’s speed drifted</span></p>
+<p class="read" aria-live="polite">At 1,024 tokens, the seat-valid run: 43.38 tok/s direct, 39.19 through Core ML, over 5 pairs. The direct driver won all 5.</p>
+</figure>
+<figure class="fig chart strip">
+<figcaption>Median step in each of the 5 valid pairs, in milliseconds</figcaption>
+<div class="rows">
+<div class="row"><span class="lab">Direct</span><span class="plot"><i class="tick" style="left:7.00%"></i><i class="tick" style="left:14.67%"></i><i class="tick" style="left:17.00%"></i><i class="tick" style="left:8.67%"></i><i class="tick" style="left:26.67%"></i></span></div>
+<div class="row"><span class="lab">Core ML</span><span class="plot"><i class="tick cpu" style="left:89.33%"></i><i class="tick cpu" style="left:79.67%"></i><i class="tick cpu" style="left:84.00%"></i><i class="tick cpu" style="left:74.67%"></i><i class="tick cpu" style="left:71.67%"></i></span></div>
+</div>
+<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">22</span><span style="left:33.33%">23</span><span style="left:66.67%">24</span><span style="left:100.00%">25</span></span></div>
+</figure>
+</div>
+</section>
 
 <section aria-labelledby="placement">
 <h3 id="placement">Qwen2.5 is mostly assigned to the Neural Engine</h3>
@@ -137,8 +229,7 @@
 <section class="split" aria-labelledby="parity">
 <div>
 <h3 id="parity">The full LFM2.5 chain misses the parity gate</h3>
-<p>I checked LFM2.5 1.2B in slices first, then with all 16 layers chained together. Each layer slice on its own, and the final head, matched the reference within a 0.005 relative-L2 gate on the Neural Engine. The full chain and its token logits missed it.</p>
-<p>Passing one layer at a time doesn’t add up to a correct model, so the whole chain has to be tested. <a href="/notes/lfm-chain/">The chain investigation</a> has the numbers.</p>
+<p>Each LFM2.5 1.2B layer slice, and the final head, matched the reference within a 0.005 relative-L2 gate on the Neural Engine. All 16 layers chained together missed it, and so did the token logits. <a href="/notes/lfm-chain/">The chain investigation</a> has the numbers.</p>
 </div>
 <figure class="fig chart" style="--gate:76.92%">
 <figcaption>Error against the reference, relative L2</figcaption>
@@ -156,59 +247,17 @@
 </section>
 
 <section class="split" aria-labelledby="performance">
-<div>
 <h3 id="performance">I was wrong about what limits decode speed</h3>
-<p>On the A18 Pro, I thought decode speed had a <s>57.3 tok/s ceiling set by memory bandwidth</s>. I got that number by dividing a compiler planning figure by the size of the weight file. Then smaller LUT2 weights gave no matching speedup, and putting more work in each dispatch went right past the supposed limit, so I retracted it.</p>
-</div>
-<div>
-<figure class="fig chart" style="--gate:44.08%">
-<figcaption>Total tokens per second by batch size, on probe builds</figcaption>
-<div class="rows gated struck">
-<button type="button" class="row" aria-pressed="false" data-read="B=1 ran at 45.4 tok/s. Everything else is compared with this."><span class="lab">B=1</span><span class="plot"><i class="bar" style="width:34.92%"></i></span><span class="val">45.4</span></button>
-<button type="button" class="row" aria-pressed="false" data-read="B=2 ran at 68.1 tok/s in total, 1.50× B=1. The fixed cost is spread over more work."><span class="lab">B=2</span><span class="plot"><i class="bar" style="width:52.38%"></i></span><span class="val">68.1</span></button>
-<button type="button" class="row" aria-pressed="true" data-read="B=4 ran at 102.1 tok/s in total, 2.25× B=1. Bigger batches start giving less back after this on the 8 GB machine."><span class="lab">B=4</span><span class="plot"><i class="bar" style="width:78.54%"></i></span><span class="val">102.1</span></button>
-<button type="button" class="row" aria-pressed="false" data-read="B=8 ran at 125.8 tok/s in total, 2.77× B=1, and costs more memory."><span class="lab">B=8</span><span class="plot"><i class="bar" style="width:96.77%"></i></span><span class="val">125.8</span></button>
-</div>
-<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">0</span><span style="left:44.08%"><s>57.3 ceiling</s></span><span class="far" style="left:76.92%">100</span></span></div>
-<p class="read" aria-live="polite">B=4 ran at 102.1 tok/s in total, 2.25× B=1. Bigger batches start giving less back after this on the 8 GB machine.</p>
-</figure>
-<div class="beside">
-<p>The batch sweep behind this timed probe builds whose output quality wasn’t validated. When the B=4 probe later got a perplexity check, its logits were roughly 1000 times larger than the B=1 model’s, and the records don’t resolve that. Any speed result here also only holds for its own device, build and run conditions.</p>
-<p>At the full 28-layer production depth, per-layer compute takes up more of each step than the fixed cost of a dispatch. <a href="/notes/decode-regimes/">The measurement notes</a> cover the whole thing.</p>
-</div>
-</div>
+<p>On the A18 Pro, I thought decode speed had a <s>57.3 tok/s ceiling set by memory bandwidth</s>. Smaller LUT2 weights gave no matching speedup, and putting more work in each dispatch went right past the supposed limit, so I retracted it. <a href="/notes/decode-regimes/">The measurement notes</a> have the batch sweep and what it can’t show.</p>
 </section>
+</div>
 
-<section class="split" aria-labelledby="native">
-<div>
-<h3 id="native">Skipping Core ML helps at longer contexts</h3>
-<p>This is the newest result, from 5 December 2026. I ran the same compiled LFM3 program through Core ML and through a direct Neural Engine driver. The outputs were identical on every case I ran, and the direct driver’s gain per decode step grew with context, with +10.7% at 1,024 tokens in the one seat-valid run.</p>
-<p>Those are step times, not wall-clock tokens per second. Even the valid run has limits, and Core ML is still my production backend. <a href="/notes/native-backend/">N/006</a> has the details.</p>
+<div class="band">
+<canvas class="light" aria-hidden="true"></canvas>
+<div class="wrap intro">
+<p class="lit">I’m Nayte Wilson, and this is where I write up how it goes. MacBrains Labs is my independent research notebook on Apple Silicon: how programs get compiled, where the work gets assigned and what the results can actually back up.</p>
+<p>If the Neural Engine is new to you, the <a href="/start/">one-minute guide</a> explains the terms. The dog is Notch.</p>
 </div>
-<div>
-<figure class="fig chart zero" style="--gate:16.67%">
-<figcaption>Direct driver against Core ML, change in decode-step rate by context length</figcaption>
-<div class="rows gated">
-<button type="button" class="row" aria-pressed="false" data-read="At 256 tokens: 45.21 tok/s direct, 45.96 through Core ML, over 3 pairs of runs. My measurement seat marked it not valid for performance."><span class="lab">256</span><span class="plot"><i class="bar open neg" style="left:10.00%;width:6.67%"></i></span><span class="val">−1.6%</span></button>
-<button type="button" class="row" aria-pressed="false" data-read="At 512 tokens: 46.03 tok/s direct, 44.48 through Core ML, over 2 pairs. A first pair is left out, and with it the gain reads +18%. My measurement seat marked it not valid for performance."><span class="lab">512</span><span class="plot"><i class="bar open" style="left:16.67%;width:14.58%"></i></span><span class="val">+3.5%</span></button>
-<button type="button" class="row" aria-pressed="false" data-read="At 1,024 tokens: 43.66 tok/s direct, 40.69 through Core ML, over 3 pairs. My measurement seat marked it not valid for performance."><span class="lab">1,024</span><span class="plot"><i class="bar open" style="left:16.67%;width:30.42%"></i></span><span class="val">+7.3%</span></button>
-<button type="button" class="row" aria-pressed="true" data-read="At 1,024 tokens, the seat-valid run: 43.38 tok/s direct, 39.19 through Core ML, over 5 pairs. The direct driver won all 5."><span class="lab">1,024</span><span class="plot"><i class="bar" style="left:16.67%;width:44.58%"></i></span><span class="val">+10.7%</span></button>
-<button type="button" class="row" aria-pressed="false" data-read="At 2,048 tokens: 27.30 tok/s direct, 23.34 through Core ML, over 4 pairs, on the shipped plan. My measurement seat marked it not valid for performance."><span class="lab">2,048</span><span class="plot"><i class="bar open" style="left:16.67%;width:70.83%"></i></span><span class="val">+17%</span></button>
-</div>
-<div class="axis" aria-hidden="true"><span class="plot"><span style="left:16.67%">0</span><span style="left:58.33%">+10%</span><span style="left:100.00%">+20%</span></span></div>
-<p class="key"><span class="k-bar"><i class="bar"></i>Valid for performance</span><span class="k-bar"><i class="bar open"></i>Not valid, because the host’s speed drifted</span></p>
-<p class="read" aria-live="polite">At 1,024 tokens, the seat-valid run: 43.38 tok/s direct, 39.19 through Core ML, over 5 pairs. The direct driver won all 5.</p>
-</figure>
-<figure class="fig chart strip">
-<figcaption>Median step in each of the 5 valid pairs, in milliseconds</figcaption>
-<div class="rows">
-<div class="row"><span class="lab">Direct</span><span class="plot"><i class="tick" style="left:7.00%"></i><i class="tick" style="left:14.67%"></i><i class="tick" style="left:17.00%"></i><i class="tick" style="left:8.67%"></i><i class="tick" style="left:26.67%"></i></span></div>
-<div class="row"><span class="lab">Core ML</span><span class="plot"><i class="tick cpu" style="left:89.33%"></i><i class="tick cpu" style="left:79.67%"></i><i class="tick cpu" style="left:84.00%"></i><i class="tick cpu" style="left:74.67%"></i><i class="tick cpu" style="left:71.67%"></i></span></div>
-</div>
-<div class="axis" aria-hidden="true"><span class="plot"><span style="left:0.00%">22</span><span style="left:33.33%">23</span><span style="left:66.67%">24</span><span style="left:100.00%">25</span></span></div>
-</figure>
-</div>
-</section>
 </div>
 
 <div class="paper">
@@ -216,6 +265,7 @@
 <section class="split" aria-labelledby="method">
 <h2 id="method">How I work</h2>
 <div>
+<p>Most of my work is checking three things about a model: where the compiler puts it, whether its output is right and how fast it runs. Each one needs its own test. A model can be assigned entirely to the Neural Engine and still get the math wrong.</p>
 <p>Every number here is tied to the exact model build I measured it on. I leave in the failures and the things I still can’t prove.</p>
 <p>I start from the actual program and how it gets compiled, using native Swift, MIL I write by hand, my own compiler (ANEC) and Apple’s public Core ML tools. One experimental driver skips Core ML and calls Apple’s Neural Engine framework directly, from user space. None of it uses entitlement bypasses or private kernel access.</p>
 <p>I go through state reads and writes, projections, norms and the output tail, and I keep what the compiler says it planned separate from any evidence of what actually ran. I compare the numbers at every boundary I can expose. If a chain fails, an output tail lands somewhere I didn’t expect or a hypothesis turns out wrong, it stays in the record next to what worked. The methods are open, and they’re <a href="/methods/">all written down</a>.</p>
