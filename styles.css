@@ -89,6 +89,8 @@ button.row[aria-pressed=true]{background:var(--board-2);color:var(--silk)}
 .key .k-bar{padding-left:34px}
 .key i{position:absolute;left:0;top:2px}
 .key .dot{margin:0;top:2px;transform:none!important}
+.key .k-tick{padding-left:17px}
+.key .tick{left:2px;top:3px;height:14px;margin:0}
 .key .bar{width:24px;height:8px;top:6px}
 .read{font-size:15px;line-height:1.5;margin:13px 0 0;min-height:4.5em}
 .strip{margin-top:34px}

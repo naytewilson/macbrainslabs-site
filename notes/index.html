@@ -30,7 +30,7 @@
 <link rel="icon" href="/assets/icon-48.png" type="image/png" sizes="48x48">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=879cdef5">
+<link rel="stylesheet" href="/styles.css?v=6c8c840e">
 <script src="/field.js?v=10a00bf0" defer></script>
 <script src="/site.js?v=301ac583" defer></script>
 <script type="application/ld+json">
@@ -82,7 +82,7 @@
 <li><a href="/notes/decode-regimes/"><span class="id">N/003</span><div><h2>The 57.3 tok/s ceiling was wrong</h2><p>Batch sweeps, the fixed cost of a dispatch and a bandwidth theory the measurements ruled out.</p></div><span class="tags">A18 Pro, Decode</span></a></li>
 <li><a href="/notes/lfm-chain/"><span class="id">N/004</span><div><h2>LFM2.5 fails parity once its layers are chained</h2><p>The LFM2.5-1.2B layer slices meet a strict ANE parity gate, but the 16-layer chain and token logits miss it.</p></div><span class="tags">LFM2.5, Parity, Negative</span></a></li>
 <li><a href="/notes/graft-costs/"><span class="id">N/005</span><div><h2>What two Core ML grafts cost</h2><p>Both grafts passed their numerical checks. In the timed build, an EAGLE draft head made every call slower, so it has to earn that back through accepted drafts.</p></div><span class="tags">Placement, Dispatch, Grafts</span></a></li>
-<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h2>Running LFM3 without Core ML</h2><p>I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
+<li><a href="/notes/native-backend/"><span class="id">N/006</span><div><h2>Running LFM3 without Core ML</h2><p>I ran the same compiled LFM3 program through Core ML and a direct Neural Engine driver. The outputs were identical on every case I ran, and the decode-step gain grew with context, up to 2.4 times faster at 32,768 tokens.</p></div><span class="tags">ANEC, A18 Pro, Decode</span></a></li>
 <li><a href="/notes/neural-engine-rounding/"><span class="id">N/007</span><div><h2>Matching the Neural Engine bit for bit</h2><p>A CPU emulator that matched the chip on 38 million held-out values, and a compiler bug that returns answers up to 256 times too large without an error.</p></div><span class="tags">LFM3, Emulator, Compiler bug</span></a></li>
 </ul>
 </section>
