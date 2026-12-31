@@ -17,11 +17,18 @@
       canvas.setAttribute('aria-hidden', 'true');
       host.prepend(canvas);
     }
-    const ctx = canvas.getContext && canvas.getContext('2d');
-    if (!ctx) { canvas.remove(); return; }
+    // The graphics chip draws the light where it can. If it can't, the same dashes are drawn one by one.
+    let glow = null;
+    if (!still && canvas.getContext) {
+      glow = L.glow(canvas);
+      if (!glow) { const fresh = canvas.cloneNode(); canvas.replaceWith(fresh); canvas = fresh; }
+    }
+    const ctx = !glow && canvas.getContext && canvas.getContext('2d');
+    if (!glow && !ctx) { canvas.remove(); return; }
     const s = { t: rise ? 20 : 0, w: 0, h: 0, pitch: 16, cx: 0, cy: 0, rise, fall, scroll: 0, pointer: { x: 0, y: 0, on: 0 }, taps: [], quiet: [], shade: () => 0 };
     let ratio = 1;
-    let coarse = 1; // grows if this device can't keep up
+    let coarse = 1; // grows if this device can't keep up without the graphics chip
+    let easy = false; // with it, a slow drift needs only 30 frames a second
     let want = 0;
     let target = { x: 0, y: 0 };
     const measure = () => {
@@ -36,9 +43,11 @@
       s.cx = c.x;
       s.cy = c.y;
       s.quiet = calm().map((r) => ({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, clear: r.clear }));
+      if (glow) glow.lay(s);
     };
     const paint = () => {
       each(host.getBoundingClientRect(), s);
+      if (glow) { glow.draw(s, ratio); return; }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, s.w, s.h);
       L.drawField(ctx, s);
@@ -57,8 +66,17 @@
     let running = false;
     let last = 0;
     let slow = 0;
+    let beat = 0;
     const frame = (now) => {
       if (!visible || document.hidden) { running = false; return; }
+      if (glow) {
+        // The dashes never get fewer or larger: a device that can't keep up draws the drift less often,
+        // and still draws every frame while a touch or a ring is on its way.
+        slow = now - beat > 24 ? slow + 1 : Math.max(0, slow - 1);
+        beat = now;
+        if (slow > 45) easy = true;
+        if (easy && !want && s.pointer.on < 0.02 && !s.taps.length && now - last < 30) { requestAnimationFrame(frame); return; }
+      }
       const step = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
       s.t += step;
@@ -69,6 +87,7 @@
       s.taps = s.taps.filter((tap) => s.t - tap.t < 2.6);
       const before = performance.now();
       paint();
+      if (glow) { requestAnimationFrame(frame); return; }
       // If drawing keeps taking too long, use fewer, larger dashes.
       slow = performance.now() - before > 9 || step > 0.036 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 24 && coarse < 1.7) { coarse *= 1.22; slow = 0; measure(); }
@@ -260,6 +279,9 @@
     for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); e.target.classList.add('in'); }
   }, { rootMargin: '0px 0px -12% 0px' });
   for (const el of document.querySelectorAll('main h2, main h3, .notes li, .stat')) seen.observe(el);
+  // They repaint for as long as they run, so they hold still while nobody can see them.
+  const near = new IntersectionObserver((entries) => { for (const e of entries) e.target.style.animationPlayState = e.isIntersecting ? '' : 'paused'; });
+  for (const el of document.querySelectorAll('.stat')) near.observe(el);
   for (const el of document.querySelectorAll('.stat')) for (const t of ['pointerenter', 'pointerdown']) el.addEventListener(t, () => { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }, { passive: true });
 
   // The light at the top of the inner pages, and at the foot of every page.

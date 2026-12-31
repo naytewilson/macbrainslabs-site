@@ -139,6 +139,7 @@ window.notchTime = () => 4;
       const x0 = f.left - base.left;
       const y0 = f.top - base.top;
       s.shade = (x, y) => silhouette(time, (x - x0) / f.width, (y - y0) / f.height);
+      s.dog = { look: silhouette, time, x: x0, y: y0, w: f.width, h: f.height };
       s.scroll = Math.min(1, Math.max(0, -base.top / Math.max(1, base.height)));
     },
     opening: 0.5, // one ring goes out as Notch comes together
