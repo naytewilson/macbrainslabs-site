@@ -1,10 +1,14 @@
 /* Home page only; everything shared is in styles.css. */
 
-/* First screen, laid out on the golden section. The canvas is the light; Notch's film sits on it, and
-   only its black gives way. --u is one pixel of the film. 665,693 is the middle of the dog as drawn
+/* First screen, laid out on the golden section. The canvas is the light, drawn over Notch's film and
+   kept off the dog. --u is one pixel of the film. 665,693 is the middle of the dog as drawn
    (not of the video frame, which has wide margins), and it stands on the point 61.8% across and
    38.2% down. The headline is centred on the other line, 61.8% down, inside the left 38.2%. */
 .hero{--H:max(620px,100svh);--gx:61.8vw;--gy:calc(var(--H)*.382);position:relative;height:var(--H);overflow-x:clip;touch-action:pan-y}
+/* The light goes over the film, not under it: on an iPad or iPhone the blend below does nothing to a playing
+   video, and the black of the film would cut a box out of the light. The light keeps off the dog by itself. */
+.hero .light,.hero-copy{z-index:1}
+.notch-film{z-index:0}
 .notch-stage{margin:0}
 .notch-frame{--u:min((var(--gy) - 81px)/369,(var(--H)*.618 - 55px)/662,23.6vw/427);position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .notch-film{position:absolute;width:calc(var(--u)*1350);aspect-ratio:1350/1890;left:calc(var(--gx) - var(--u)*665);top:calc(var(--gy) - var(--u)*693);mix-blend-mode:lighten;line-height:0;transition:width 1.5s,left 1.5s,top 1.5s;transition-timing-function:cubic-bezier(.4,.1,.2,1)}
