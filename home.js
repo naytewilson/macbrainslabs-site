@@ -113,6 +113,41 @@ window.notchTime = () => 4;
     } else if (loop.paused) settle(loop.play(), swayStill);
   }
 
+  // An iPad or iPhone shows a playing video on a layer of its own, which ignores blending and can go black
+  // under the light. So there the film is copied, frame by frame, to a canvas that lies over the video.
+  // It keeps the last good frame, so the change from the walk to the sway has no gap.
+  function copyFilm() {
+    const copy = document.createElement('canvas');
+    const ctx = copy.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    copy.className = 'notch-copy';
+    copy.setAttribute('aria-hidden', 'true');
+    copy.width = mobile ? 720 : 1350;
+    copy.height = mobile ? 1008 : 1890;
+    film.append(copy);
+    frame.classList.add('is-copied');
+    let last = '';
+    const draw = () => {
+      requestAnimationFrame(draw);
+      copy.hidden = mode !== 'video';
+      if (copy.hidden || !visible) return;
+      const swaying = state === 'loop' && loop.readyState > 1 && loop.currentTime > 0;
+      const from = swaying ? loop : intro;
+      const now = `${swaying}${Math.floor(from.currentTime * 24)}`; // the film has 24 frames a second
+      if (from.readyState < 2 || now === last) return;
+      last = now;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#0d0f0f';
+      ctx.fillRect(0, 0, copy.width, copy.height);
+      ctx.globalCompositeOperation = 'lighten';
+      ctx.drawImage(from, 0, 0, copy.width, copy.height);
+      copy.classList.add('is-on');
+    };
+    draw();
+  }
+  const agent = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(agent) || (agent.includes('Macintosh') && navigator.maxTouchPoints > 1)) copyFilm();
+
   intro.addEventListener('timeupdate', () => { if (state === 'intro' && mode === 'video') wide(intro.currentTime >= FOLD); });
   intro.addEventListener('ended', toLoop);
   document.addEventListener('visibilitychange', run);
