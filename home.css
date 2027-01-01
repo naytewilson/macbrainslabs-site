@@ -5,8 +5,8 @@
    (not of the video frame, which has wide margins), and it stands on the point 61.8% across and
    38.2% down. The headline is centred on the other line, 61.8% down, inside the left 38.2%. */
 .hero{--H:max(620px,100svh);--gx:61.8vw;--gy:calc(var(--H)*.382);position:relative;height:var(--H);overflow-x:clip;touch-action:pan-y}
-/* The light goes over the film, not under it: on an iPad or iPhone the blend below does nothing to a playing
-   video, and the black of the film would cut a box out of the light. The light keeps off the dog by itself. */
+/* The light goes over the film, not under it, so the black of the film can never cut a box out of the light.
+   The light keeps off the dog by itself. */
 .hero .light,.hero-copy{z-index:1}
 .notch-film{z-index:0}
 .notch-stage{margin:0}
@@ -34,6 +34,11 @@ h1{font-size:clamp(41px,4.6vw,91.6px);line-height:1;letter-spacing:-.034em}
 .notch-frame.is-fallback .notch-still{display:block}
 .notch-anim{position:absolute;left:0;top:0;z-index:2;width:100%;height:auto;aspect-ratio:1350/1890;opacity:0;pointer-events:none;background:#0d0f0f}
 .notch-frame.is-anim .notch-anim{opacity:1}
+/* On an iPad or iPhone the film is copied to this canvas (see home.js). */
+.notch-copy{position:absolute;left:0;top:0;z-index:3;width:100%;height:100%;opacity:0;pointer-events:none}
+.notch-copy.is-on{opacity:1}
+.notch-copy[hidden]{display:none}
+.is-copied .notch-film{mix-blend-mode:normal}
 
 /* Second screen */
 .band{position:relative}
@@ -121,5 +126,5 @@ thead th+th,td{padding-left:10px}
 .paper{padding:0 0 55px}
 .paper section+section{margin-top:89px}
 }
-@media(prefers-reduced-motion:reduce){.notch-frame .notch-video{display:none}.notch-frame .notch-still{display:block}.notch-loop,.notch-sway,.notch-anim{display:none!important}}
+@media(prefers-reduced-motion:reduce){.notch-frame .notch-video{display:none}.notch-frame .notch-still{display:block}.notch-loop,.notch-sway,.notch-anim,.notch-copy{display:none!important}}
 @media print{.notch-stage{display:none}}
